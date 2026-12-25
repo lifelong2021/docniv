@@ -8,8 +8,9 @@
     "start": "next start -p 3000"
   },
   "dependencies": {
+    "eslint-config-next": "^15.2.6",
     "lucide-react": "^1.96.0",
-    "next": "15.1.0",
+    "next": "^15.2.6",
     "pdfjs-dist": "^6.5.438",
     "react": "19.0.0",
     "react-dom": "19.0.0"
