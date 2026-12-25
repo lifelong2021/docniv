@@ -1,9 +1,10 @@
-﻿import json
+import json
 import os
 import uuid
 from io import BytesIO
 from typing import List
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pypdf import PdfReader
@@ -14,7 +15,15 @@ from .storage import Base, Job, SessionLocal, engine, ensure_bucket, get_s3
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Docnivo API", version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        ensure_bucket()
+    except Exception as exc:
+        print(f"Startup bucket check skipped: {exc}")
+    yield
+
+app = FastAPI(title="Docnivo API", version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -25,14 +34,6 @@ app.add_middleware(
 
 celery_client = Celery("docnivo", broker=os.getenv("REDIS_URL", "redis://redis:6379/0"))
 
-@app.on_event("startup")
-def on_startup():
-    try:
-        ensure_bucket()
-    except Exception:
-        pass
-
-@app.get("/api/tools")
 def list_tools():
     return [t.__dict__ for t in TOOL_REGISTRY.values()]
 
