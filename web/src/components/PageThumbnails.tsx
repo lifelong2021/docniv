@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 export interface PageItem {
   index: number;
@@ -18,7 +18,7 @@ export function PageThumbnails({ pages, onRotate, onRemove, onMove }: PageThumbn
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {pages.map((p, pos) => (
-        <div key={${p.index}-} className="border rounded-lg p-3 bg-slate-50 flex flex-col justify-between gap-2">
+        <div key={`${p.index}-${pos}`} className="border rounded-lg p-3 bg-slate-50 flex flex-col justify-between gap-2">
           <div className="text-xs font-medium text-slate-700">
             {p.label} <span className="text-slate-400">({p.rotation}deg)</span>
           </div>

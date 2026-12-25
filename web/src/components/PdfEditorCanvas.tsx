@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 
 export interface EditorAction {
@@ -16,7 +16,7 @@ export function PdfEditorCanvas() {
     setHistory((prev) => [...prev, actions]);
     setActions((prev) => [
       ...prev,
-      { id: ${Date.now()}-, kind, page, label: ${kind} on p. },
+      { id: `${Date.now()}-${page}`, kind, page, label: `${kind} on p.${page}` },
     ]);
   };
 

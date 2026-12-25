@@ -10,3 +10,16 @@ postgres_data/
 docnivo_local.db
 
 .venv/
+
+# Docnivo ignores
+*.pyc
+.pytest_cache/
+web/node_modules/
+web/.next/
+web/out/
+web/.env*.local
+.env.*
+*.bak
+*.bak2
+*.pre_*.bak
+
