@@ -1,0 +1,12 @@
+﻿.env
+node_modules/
+.next/
+__pycache__/
+minio_data/
+postgres_data/
+
+.env.local
+
+docnivo_local.db
+
+.venv/

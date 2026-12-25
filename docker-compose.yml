@@ -1,0 +1,106 @@
+﻿services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: docnivo
+      POSTGRES_USER: docnivo
+      POSTGRES_PASSWORD: docnivo_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docnivo -d docnivo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: docnivo_admin
+      MINIO_ROOT_PASSWORD: docnivo_secret_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql+psycopg2://docnivo:docnivo_password@postgres:5432/docnivo
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: docnivo_admin
+      S3_SECRET_KEY: docnivo_secret_password
+      S3_BUCKET: docnivo-files
+      MAX_FILE_MB: "50"
+      MAX_PAGES: "500"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+  worker:
+    build: ./worker
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=2
+    environment:
+      DATABASE_URL: postgresql+psycopg2://docnivo:docnivo_password@postgres:5432/docnivo
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: docnivo_admin
+      S3_SECRET_KEY: docnivo_secret_password
+      S3_BUCKET: docnivo-files
+      FILE_TTL_SECONDS: "3600"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+  beat:
+    build: ./worker
+    command: celery -A app.celery_app beat --loglevel=info
+    environment:
+      DATABASE_URL: postgresql+psycopg2://docnivo:docnivo_password@postgres:5432/docnivo
+      REDIS_URL: redis://redis:6379/0
+      S3_ENDPOINT: http://minio:9000
+      S3_ACCESS_KEY: docnivo_admin
+      S3_SECRET_KEY: docnivo_secret_password
+      S3_BUCKET: docnivo-files
+      FILE_TTL_SECONDS: "3600"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
+  minio_data:
