@@ -221,6 +221,8 @@ export default function HomePage() {
 
   const [recentJobs, setRecentJobs] = useState<RecentJob[]>([]);
   const [mobileSideMenuOpen, setMobileSideMenuOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
+  const headerHoverTimerRef = useRef<number | null>(null);
   const [mobileContactOpen, setMobileContactOpen] = useState(false);
   const drawerLeaveTimerRef = useRef<number | null>(null);
   const subLeaveTimerRef = useRef<number | null>(null);
@@ -658,7 +660,25 @@ export default function HomePage() {
             </span>
           </button>
 
-          <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
+          <nav
+            aria-label="Primary"
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "mouse") return;
+              if (headerHoverTimerRef.current) {
+                window.clearTimeout(headerHoverTimerRef.current);
+                headerHoverTimerRef.current = null;
+              }
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "mouse") return;
+              if (headerHoverTimerRef.current) window.clearTimeout(headerHoverTimerRef.current);
+              headerHoverTimerRef.current = window.setTimeout(() => {
+                setOpenMenu(null);
+                setContactOpen(false);
+              }, 180);
+            }}
+            className="hidden md:flex items-center gap-1"
+          >
             {(
               [
                 ["merge", "MERGE PDF"],
@@ -666,7 +686,7 @@ export default function HomePage() {
                 ["compress", "COMPRESS PDF"],
               ] as const
             ).map(([id, label]) => {
-              const active = activeToolId === id && !openMenu;
+              const active = activeToolId === id && !openMenu && !contactOpen;
               return (
                 <button
                   key={id}
@@ -674,6 +694,8 @@ export default function HomePage() {
                   onClick={() => {
                     const found = ALL_TOOLS.find((t) => t.id === id);
                     if (found) selectTool(found, false);
+                    setOpenMenu(null);
+                    setContactOpen(false);
                   }}
                   className={`relative px-3 py-2 text-[12px] font-semibold tracking-wide transition-colors ${
                     active ? "text-red-600" : "text-zinc-600 hover:text-zinc-950"
@@ -690,11 +712,29 @@ export default function HomePage() {
             })}
 
             {/* CONVERT PDF Popover */}
-            <div className="relative">
+            <div
+              className="relative"
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
+                if (headerHoverTimerRef.current) window.clearTimeout(headerHoverTimerRef.current);
+                setContactOpen(false);
+                setOpenMenu("Convert To");
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
+                if (headerHoverTimerRef.current) window.clearTimeout(headerHoverTimerRef.current);
+                headerHoverTimerRef.current = window.setTimeout(() => {
+                  setOpenMenu((cur) => (cur === "Convert To" ? null : cur));
+                }, 160);
+              }}
+            >
               <button
                 type="button"
                 aria-expanded={openMenu === "Convert To"}
-                onClick={() => setOpenMenu(openMenu === "Convert To" ? null : "Convert To")}
+                onClick={() => {
+                  setContactOpen(false);
+                  setOpenMenu(openMenu === "Convert To" ? null : "Convert To");
+                }}
                 className={`px-3 py-2 rounded-lg text-[12px] font-semibold tracking-wide inline-flex items-center gap-1 transition-colors ${
                   openMenu === "Convert To"
                     ? "bg-red-600 text-white"
@@ -729,7 +769,10 @@ export default function HomePage() {
                               <li key={tool.id}>
                                 <button
                                   type="button"
-                                  onClick={() => selectTool(tool, true)}
+                                  onClick={() => {
+                                    selectTool(tool, true);
+                                    setOpenMenu(null);
+                                  }}
                                   className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-left text-xs transition ${
                                     sel
                                       ? "bg-red-600 text-white font-semibold"
@@ -756,12 +799,30 @@ export default function HomePage() {
               )}
             </div>
 
-            {/* ALL PDF TOOLS Popover (viewport-safe outer wrapper) */}
-            <div className="relative">
+            {/* ALL PDF TOOLS Popover */}
+            <div
+              className="relative"
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
+                if (headerHoverTimerRef.current) window.clearTimeout(headerHoverTimerRef.current);
+                setContactOpen(false);
+                setOpenMenu("Organize");
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
+                if (headerHoverTimerRef.current) window.clearTimeout(headerHoverTimerRef.current);
+                headerHoverTimerRef.current = window.setTimeout(() => {
+                  setOpenMenu((cur) => (cur === "Organize" ? null : cur));
+                }, 160);
+              }}
+            >
               <button
                 type="button"
                 aria-expanded={openMenu === "Organize"}
-                onClick={() => setOpenMenu(openMenu === "Organize" ? null : "Organize")}
+                onClick={() => {
+                  setContactOpen(false);
+                  setOpenMenu(openMenu === "Organize" ? null : "Organize");
+                }}
                 className={`px-3 py-2 rounded-lg text-[12px] font-semibold tracking-wide inline-flex items-center gap-1 transition-colors ${
                   openMenu === "Organize"
                     ? "bg-red-600 text-white"
@@ -793,7 +854,10 @@ export default function HomePage() {
                                 <li key={tool.id}>
                                   <button
                                     type="button"
-                                    onClick={() => selectTool(tool, true)}
+                                    onClick={() => {
+                                      selectTool(tool, true);
+                                      setOpenMenu(null);
+                                    }}
                                     className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs transition ${
                                       sel
                                         ? "bg-red-600 text-white font-semibold"
@@ -817,6 +881,79 @@ export default function HomePage() {
                       ))}
                     </div>
                   </div>
+                </div>
+              )}
+            </div>
+
+            {/* CONTACT US Popover */}
+            <div
+              className="relative"
+              onPointerEnter={(e) => {
+                if (e.pointerType !== "mouse") return;
+                if (headerHoverTimerRef.current) window.clearTimeout(headerHoverTimerRef.current);
+                setOpenMenu(null);
+                setContactOpen(true);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType !== "mouse") return;
+                if (headerHoverTimerRef.current) window.clearTimeout(headerHoverTimerRef.current);
+                headerHoverTimerRef.current = window.setTimeout(() => setContactOpen(false), 160);
+              }}
+            >
+              <button
+                type="button"
+                aria-expanded={contactOpen}
+                onClick={() => {
+                  setOpenMenu(null);
+                  setContactOpen((v) => !v);
+                }}
+                className={`px-3 py-2 rounded-lg text-[12px] font-semibold tracking-wide inline-flex items-center gap-1 transition-colors ${
+                  contactOpen
+                    ? "bg-red-600 text-white"
+                    : "text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100"
+                }`}
+              >
+                <span>CONTACT US</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    contactOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {contactOpen && (
+                <div className="dn-popover absolute right-0 mt-3 w-72 rounded-2xl bg-white border border-zinc-200 shadow-[0_24px_60px_-20px_rgba(9,9,11,0.28)] p-3 z-50 space-y-2">
+                  <div className="rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2">
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Support Email</div>
+                    <div className="mt-0.5 flex items-center justify-between gap-2">
+                      <a href="mailto:docniv.app@gmail.com" className="truncate text-xs font-semibold text-red-600 hover:underline">
+                        docniv.app@gmail.com
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText("docniv.app@gmail.com");
+                          setCopiedEmail(true);
+                          setTimeout(() => setCopiedEmail(false), 1800);
+                        }}
+                        className="shrink-0 rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-100"
+                      >
+                        {copiedEmail ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                  </div>
+                  <Link href="/about" onClick={() => setContactOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
+                    <div className="text-xs font-semibold text-zinc-950">About Us</div>
+                    <div className="text-[11px] text-zinc-500">Zero-backend local PDF architecture</div>
+                  </Link>
+                  <Link href="/privacy-policy" onClick={() => setContactOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
+                    <div className="text-xs font-semibold text-zinc-950">Privacy Policy</div>
+                    <div className="text-[11px] text-zinc-500">In-browser processing &amp; no uploads</div>
+                  </Link>
+                  <Link href="/terms" onClick={() => setContactOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
+                    <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
+                    <div className="text-[11px] text-zinc-500">Usage terms · Surat, Gujarat</div>
+                  </Link>
                 </div>
               )}
             </div>
