@@ -223,6 +223,7 @@ export default function HomePage() {
   const [mobileSideMenuOpen, setMobileSideMenuOpen] = useState(false);
   const [mobileContactOpen, setMobileContactOpen] = useState(false);
   const drawerLeaveTimerRef = useRef<number | null>(null);
+  const subLeaveTimerRef = useRef<number | null>(null);
   const [mobileConvertOpen, setMobileConvertOpen] = useState(false);
   const [mobileAllToolsOpen, setMobileAllToolsOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -878,19 +879,22 @@ export default function HomePage() {
             onClick={() => setMobileSideMenuOpen(false)}
           />
           <aside
-            onMouseEnter={() => {
+            onPointerEnter={(e) => {
+              if (e.pointerType !== "mouse") return;
               if (drawerLeaveTimerRef.current) {
                 window.clearTimeout(drawerLeaveTimerRef.current);
                 drawerLeaveTimerRef.current = null;
               }
             }}
-            onMouseLeave={() => {
+            onPointerLeave={(e) => {
+              if (e.pointerType !== "mouse") return;
+              if (drawerLeaveTimerRef.current) window.clearTimeout(drawerLeaveTimerRef.current);
               drawerLeaveTimerRef.current = window.setTimeout(() => {
                 setMobileConvertOpen(false);
                 setMobileAllToolsOpen(false);
                 setMobileContactOpen(false);
                 setMobileSideMenuOpen(false);
-              }, 180);
+              }, 220);
             }}
             className="fixed right-0 top-0 bottom-0 flex w-80 max-w-[88vw] flex-col bg-white shadow-2xl border-l border-zinc-200"
           >
@@ -918,8 +922,18 @@ export default function HomePage() {
               </div>
 
               <div
-                onMouseEnter={() => setMobileConvertOpen(true)}
-                onMouseLeave={() => setMobileConvertOpen(false)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (subLeaveTimerRef.current) window.clearTimeout(subLeaveTimerRef.current);
+                  setMobileAllToolsOpen(false);
+                  setMobileContactOpen(false);
+                  setMobileConvertOpen(true);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (subLeaveTimerRef.current) window.clearTimeout(subLeaveTimerRef.current);
+                  subLeaveTimerRef.current = window.setTimeout(() => setMobileConvertOpen(false), 160);
+                }}
                 className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 overflow-hidden"
               >
                 <button
@@ -950,8 +964,18 @@ export default function HomePage() {
               </div>
 
               <div
-                onMouseEnter={() => setMobileAllToolsOpen(true)}
-                onMouseLeave={() => setMobileAllToolsOpen(false)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (subLeaveTimerRef.current) window.clearTimeout(subLeaveTimerRef.current);
+                  setMobileConvertOpen(false);
+                  setMobileContactOpen(false);
+                  setMobileAllToolsOpen(true);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (subLeaveTimerRef.current) window.clearTimeout(subLeaveTimerRef.current);
+                  subLeaveTimerRef.current = window.setTimeout(() => setMobileAllToolsOpen(false), 160);
+                }}
                 className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 overflow-hidden"
               >
                 <button
@@ -993,8 +1017,18 @@ export default function HomePage() {
               </button>
 
               <div
-                onMouseEnter={() => setMobileContactOpen(true)}
-                onMouseLeave={() => setMobileContactOpen(false)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (subLeaveTimerRef.current) window.clearTimeout(subLeaveTimerRef.current);
+                  setMobileConvertOpen(false);
+                  setMobileAllToolsOpen(false);
+                  setMobileContactOpen(true);
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType !== "mouse") return;
+                  if (subLeaveTimerRef.current) window.clearTimeout(subLeaveTimerRef.current);
+                  subLeaveTimerRef.current = window.setTimeout(() => setMobileContactOpen(false), 160);
+                }}
                 className="rounded-2xl border border-zinc-200 bg-zinc-50/80 overflow-hidden"
               >
                 <button
