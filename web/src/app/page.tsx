@@ -1985,7 +1985,7 @@ export default function HomePage() {
               <div className="space-y-3">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Governance</div>
                 <ul className="space-y-2.5 text-zinc-300">
-                  <li><span className="text-zinc-500">About Docnivo</span></li>
+                  <li><Link href="/about" className="text-zinc-400 hover:text-white transition-colors">About Docnivo</Link></li>
                   <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                   <li><Link href="/terms" className="hover:text-white transition-colors">Terms and Conditions</Link></li>
                 </ul>
