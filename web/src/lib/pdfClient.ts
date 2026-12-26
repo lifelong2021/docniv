@@ -124,3 +124,55 @@ export async function compressPdfStructural(file: File): Promise<Uint8Array> {
   doc.setCreator("Docnivo Client");
   return doc.save({ useObjectStreams: true });
 }
+/**
+ * Re-renders each PDF page onto an HTML canvas at a target scale/JPEG quality
+ * and rebuilds a compact PDF using pdf-lib. Great for scanned/photo-heavy PDFs.
+ */
+export async function compressPdfRasterized(
+  file: File,
+  options: { scale?: number; quality?: number } = {}
+): Promise<Uint8Array> {
+  const scale = options.scale ?? 1.25;
+  const quality = options.quality ?? 0.6;
+
+  const pdfjs = await import("pdfjs-dist");
+  if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+  }
+
+  const inputBytes = new Uint8Array(await file.arrayBuffer());
+  const loadingTask = pdfjs.getDocument({ data: inputBytes });
+  const srcPdf = await loadingTask.promise;
+
+  const outPdf = await PDFDocument.create();
+
+  for (let i = 1; i <= srcPdf.numPages; i++) {
+    const page = await srcPdf.getPage(i);
+    const viewport = page.getViewport({ scale });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas 2D context unavailable.");
+
+    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+
+    const dataUrl = canvas.toDataURL("image/jpeg", quality);
+    const jpgBytes = Uint8Array.from(atob(dataUrl.split(",")[1]), (c) =>
+      c.charCodeAt(0)
+    );
+    const embedded = await outPdf.embedJpg(jpgBytes);
+
+    const outPage = outPdf.addPage([viewport.width / scale, viewport.height / scale]);
+    outPage.drawImage(embedded, {
+      x: 0,
+      y: 0,
+      width: viewport.width / scale,
+      height: viewport.height / scale,
+    });
+  }
+
+  return await outPdf.save({ useObjectStreams: true });
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Docnivo - Local PDF Tools",
+  "short_name": "Docnivo",
+  "description": "Merge, split, compress, and convert PDFs directly in your browser with zero file uploads.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
