@@ -172,6 +172,7 @@ export default function HomePage() {
   const [progress, setProgress] = useState<number>(0);
   const [jobId, setJobId] = useState<string>("");
   const [ready, setReady] = useState<boolean>(false);
+  const [lastLocalOutput, setLastLocalOutput] = useState<{ bytes: Uint8Array; filename: string } | null>(null);
   const [error, setError] = useState<string>("");
   const [busy, setBusy] = useState<boolean>(false);
   const [lastElapsedMs, setLastElapsedMs] = useState<number | null>(null);
@@ -293,6 +294,7 @@ export default function HomePage() {
     setOpenMenu(null);
     setError("");
     setReady(false);
+    setLastLocalOutput(null);
     setStatus("");
     setProgress(0);
     setLastElapsedMs(null);
@@ -307,6 +309,7 @@ export default function HomePage() {
     setShowPreview(true);
     setError("");
     setReady(false);
+    setLastLocalOutput(null);
     setProgress(0);
     setLastElapsedMs(null);
     showToast("info", `Loaded ${picked.length} file${picked.length > 1 ? "s" : ""}`);
@@ -351,6 +354,7 @@ export default function HomePage() {
   const runJob = async () => {
     setError("");
     setReady(false);
+    setLastLocalOutput(null);
     setJobId("");
     setLastElapsedMs(null);
 
@@ -457,6 +461,7 @@ export default function HomePage() {
         setStatus("completed");
         setReady(true);
         setBusy(false);
+        setLastLocalOutput({ bytes: outBytes, filename: outName });
         downloadPdfBytes(outBytes, outName);
         saveRecentJob({
           id: localId,
@@ -875,6 +880,7 @@ export default function HomePage() {
                           onClick={() => {
                             setFiles([]);
                             setReady(false);
+    setLastLocalOutput(null);
                             setStatus("");
                             setProgress(0);
                           }}
@@ -1033,13 +1039,20 @@ export default function HomePage() {
                           </div>
                         </div>
                       </div>
-                      <a
-                        href={`${API_URL}/api/jobs/${jobId}/download`}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-950 hover:bg-red-700 text-white text-xs font-semibold transition"
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (lastLocalOutput) {
+                            downloadPdfBytes(lastLocalOutput.bytes, lastLocalOutput.filename);
+                          } else if (jobId) {
+                            window.open(`${API_URL}/api/jobs/${jobId}/download`, "_blank", "noopener,noreferrer");
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900 underline underline-offset-4 hover:text-emerald-700 transition cursor-pointer"
                       >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>Download Output</span>
-                      </a>
+                        <Download className="w-3.5 h-3.5 shrink-0" />
+                        <span>If not auto-downloaded, click here to redownload</span>
+                      </button>
                     </div>
                   )}
 
