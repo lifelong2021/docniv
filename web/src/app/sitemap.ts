@@ -9,5 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/split-pdf`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/compress-pdf`, lastModified, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/jpg-to-pdf`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${base}/privacy-policy`, lastModified, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${base}/terms`, lastModified, changeFrequency: "monthly", priority: 0.4 },
   ];
 }
