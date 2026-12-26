@@ -250,6 +250,27 @@ export default function HomePage() {
     };
   }, []);
   const engineStatus: EngineStatus = process.env.NEXT_PUBLIC_ENGINE_STATUS === "maintenance" ? "maintenance" : (browserOnline ? "online" : "offline");
+  const [customOutputName, setCustomOutputName] = useState<string>("");
+  const [compressTargetKb, setCompressTargetKb] = useState<number>(200);
+  const applyCompressPreset = (kb: number, slug?: string) => {
+    setCompressTargetKb(kb);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("docnivo:compress-target", { detail: { kb } }));
+      if (slug) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("target", slug);
+        window.history.replaceState({}, "", url.toString());
+      }
+    }
+  };
+  const COMPRESS_PRESETS = [
+    { label: "100 KB", kb: 100, slug: "100kb" },
+    { label: "200 KB", kb: 200, slug: "200kb" },
+    { label: "300 KB", kb: 300, slug: "300kb" },
+    { label: "500 KB", kb: 500, slug: "500kb" },
+    { label: "1 MB", kb: 1024, slug: "1mb" },
+    { label: "2 MB", kb: 2048, slug: "2mb" },
+  ] as const;
   const [contactOpen, setContactOpen] = useState(false);
   const headerHoverTimerRef = useRef<number | null>(null);
   const [mobileContactOpen, setMobileContactOpen] = useState(false);
@@ -1268,6 +1289,25 @@ export default function HomePage() {
               <p className="text-sm sm:text-base text-zinc-600 max-w-xl mx-auto">
                 {currentTool.summary}
               </p>
+              {currentTool.id === "compress" && (
+                <div className="dn-compress-presets flex flex-wrap items-center gap-1.5 rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-2.5">
+                  <span className="px-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Portal Presets
+                  </span>
+                  {COMPRESS_PRESETS.map((preset) => (
+                    <button
+                      key={preset.slug}
+                      type="button"
+                      onClick={() => {
+                        applyCompressPreset(preset.kb, preset.slug);
+                      }}
+                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className={`grid grid-cols-1 ${!isAiTool && showPreview && files.length > 0 ? "lg:grid-cols-12 gap-5 items-start" : ""}`}>
@@ -2000,7 +2040,22 @@ export default function HomePage() {
                   <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                   <li><Link href="/terms" className="hover:text-white transition-colors">Terms and Conditions</Link></li>
                 </ul>
-              </div>
+              
+              {!isAiTool && files.length > 0 && (
+                <div className="dn-output-filename flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-zinc-200/80 bg-zinc-50/70 px-3.5 py-2.5">
+                  <label htmlFor="docnivo-output-name" className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                    Output Filename
+                  </label>
+                  <input
+                    id="docnivo-output-name"
+                    type="text"
+                    value={customOutputName}
+                    onChange={(e) => setCustomOutputName(e.target.value)}
+                    placeholder={`docnivo-${currentTool.id}`}
+                    className="w-full sm:w-64 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 focus:border-red-400 focus:outline-none"
+                  />
+                </div>
+              )}</div>
             </div>
           </div>
 
