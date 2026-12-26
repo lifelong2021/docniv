@@ -198,7 +198,10 @@ export async function compressPdfToTarget(
 ): Promise<CompressTargetResult & { note?: string }> {
   const originalBytes = file.size;
   const mode = options.mode ?? "auto";
-  const targetBytes = options.targetBytes && options.targetBytes > 0 ? options.targetBytes : null;
+  const targetBytes =
+    options.targetBytes && options.targetBytes > 0
+      ? Math.min(options.targetBytes, originalBytes)
+      : null;
 
   let structuralBytes: Uint8Array | null = null;
   try {
@@ -225,69 +228,139 @@ export async function compressPdfToTarget(
     };
   }
 
-  if (mode === "auto" && targetBytes && structuralBytes && structuralBytes.byteLength <= targetBytes) {
+  if (
+    mode === "auto" &&
+    targetBytes &&
+    structuralBytes &&
+    structuralBytes.byteLength <= targetBytes &&
+    structuralBytes.byteLength >= targetBytes * 0.75
+  ) {
     return {
       bytes: structuralBytes,
       originalBytes,
       outputBytes: structuralBytes.byteLength,
       modeUsed: "structural",
+      note: "Preserved sharp vector text",
     };
   }
 
-  const candidates: Array<{ scale: number; quality: number }> = targetBytes
-    ? [
-        { scale: 1.2, quality: 0.65 },
-        { scale: 1.0, quality: 0.5 },
-        { scale: 0.85, quality: 0.38 },
-        { scale: 0.7, quality: 0.26 },
-        { scale: 0.55, quality: 0.18 },
-      ]
-    : [
-        { scale: 1.15, quality: 0.55 },
-        { scale: 0.9, quality: 0.4 },
-      ];
+  const qualityLadder: Array<{ scale: number; quality: number }> = [
+    { scale: 1.5, quality: 0.9 },
+    { scale: 1.35, quality: 0.85 },
+    { scale: 1.25, quality: 0.8 },
+    { scale: 1.15, quality: 0.74 },
+    { scale: 1.05, quality: 0.68 },
+    { scale: 1.0, quality: 0.62 },
+    { scale: 0.95, quality: 0.56 },
+    { scale: 0.9, quality: 0.5 },
+    { scale: 0.85, quality: 0.45 },
+    { scale: 0.78, quality: 0.4 },
+  ];
 
-  let bestBytes: Uint8Array | null = null;
-  let bestMode: CompressTargetResult["modeUsed"] = "original-kept";
-  let lastRasterError = "";
+  if (targetBytes) {
+    let low = 0;
+    let high = qualityLadder.length - 1;
+    let bestFitting: { bytes: Uint8Array; cfg: { scale: number; quality: number } } | null = null;
+    let smallestOvershoot: { bytes: Uint8Array; cfg: { scale: number; quality: number } } | null = null;
+    let lastRasterError = "";
 
-  for (const cfg of candidates) {
-    try {
-      const rasterBytes = await compressPdfRasterized(file, cfg);
-      if (!bestBytes || rasterBytes.byteLength < bestBytes.byteLength) {
-        bestBytes = rasterBytes;
-        bestMode = targetBytes ? "raster-target" : "raster-auto";
+    const cache = new Map<number, Uint8Array | null>();
+    const evalIdx = async (idx: number): Promise<Uint8Array | null> => {
+      if (cache.has(idx)) return cache.get(idx) ?? null;
+      try {
+        const out = await compressPdfRasterized(file, qualityLadder[idx]);
+        cache.set(idx, out);
+        return out;
+      } catch (err) {
+        lastRasterError = err instanceof Error ? err.message : "raster failed";
+        cache.set(idx, null);
+        return null;
       }
-      if (targetBytes && rasterBytes.byteLength <= targetBytes) {
-        return {
-          bytes: rasterBytes,
-          originalBytes,
-          outputBytes: rasterBytes.byteLength,
-          modeUsed: "raster-target",
-        };
+    };
+
+    while (low <= high) {
+      const mid = Math.floor((low + high) / 2);
+      const candidate = await evalIdx(mid);
+      if (!candidate) {
+        low = mid + 1;
+        continue;
       }
-    } catch (err) {
-      lastRasterError = err instanceof Error ? err.message : "raster failed";
+
+      if (candidate.byteLength <= targetBytes) {
+        if (!bestFitting || candidate.byteLength > bestFitting.bytes.byteLength) {
+          bestFitting = { bytes: candidate, cfg: qualityLadder[mid] };
+        }
+        high = mid - 1;
+      } else {
+        if (!smallestOvershoot || candidate.byteLength < smallestOvershoot.bytes.byteLength) {
+          smallestOvershoot = { bytes: candidate, cfg: qualityLadder[mid] };
+        }
+        low = mid + 1;
+      }
     }
-  }
 
-  if (bestBytes && bestBytes.byteLength < originalBytes) {
-    return {
-      bytes: bestBytes,
-      originalBytes,
-      outputBytes: bestBytes.byteLength,
-      modeUsed: bestMode,
-      note: targetBytes ? "Closest achievable below original" : undefined,
-    };
-  }
+    if (bestFitting) {
+      const ratio = Math.round((bestFitting.bytes.byteLength / targetBytes) * 100);
+      return {
+        bytes: bestFitting.bytes,
+        originalBytes,
+        outputBytes: bestFitting.bytes.byteLength,
+        modeUsed: "raster-target",
+        note: `Quality ${Math.round(bestFitting.cfg.quality * 100)}% @ ${bestFitting.cfg.scale}x (${ratio}% of target)`,
+      };
+    }
 
-  if (structuralBytes && structuralBytes.byteLength < originalBytes) {
-    return {
-      bytes: structuralBytes,
-      originalBytes,
-      outputBytes: structuralBytes.byteLength,
-      modeUsed: "structural",
-    };
+    if (smallestOvershoot && smallestOvershoot.bytes.byteLength < originalBytes) {
+      return {
+        bytes: smallestOvershoot.bytes,
+        originalBytes,
+        outputBytes: smallestOvershoot.bytes.byteLength,
+        modeUsed: "raster-target",
+        note: "Target floor hit; kept best readable quality",
+      };
+    }
+
+    if (structuralBytes && structuralBytes.byteLength < originalBytes) {
+      return {
+        bytes: structuralBytes,
+        originalBytes,
+        outputBytes: structuralBytes.byteLength,
+        modeUsed: "structural",
+        note: lastRasterError ? `Raster error: ${lastRasterError.slice(0, 50)}` : undefined,
+      };
+    }
+  } else {
+    const autoLadder = [
+      { scale: 1.25, quality: 0.78 },
+      { scale: 1.05, quality: 0.65 },
+    ];
+    for (const cfg of autoLadder) {
+      try {
+        const rasterBytes = await compressPdfRasterized(file, cfg);
+        if (rasterBytes.byteLength < originalBytes) {
+          const desiredFloor = originalBytes * 0.45;
+          if (rasterBytes.byteLength >= desiredFloor || cfg === autoLadder[autoLadder.length - 1]) {
+            return {
+              bytes: rasterBytes,
+              originalBytes,
+              outputBytes: rasterBytes.byteLength,
+              modeUsed: "raster-auto",
+              note: `Balanced ${Math.round(cfg.quality * 100)}% quality`,
+            };
+          }
+        }
+      } catch {
+        // Try next candidate
+      }
+    }
+    if (structuralBytes && structuralBytes.byteLength < originalBytes) {
+      return {
+        bytes: structuralBytes,
+        originalBytes,
+        outputBytes: structuralBytes.byteLength,
+        modeUsed: "structural",
+      };
+    }
   }
 
   const fallbackBytes = new Uint8Array(await file.arrayBuffer());
@@ -296,6 +369,6 @@ export async function compressPdfToTarget(
     originalBytes,
     outputBytes: fallbackBytes.byteLength,
     modeUsed: "original-kept",
-    note: lastRasterError ? `Raster error: ${lastRasterError.slice(0, 60)}` : "PDF already near minimum size",
+    note: "PDF already near minimum size",
   };
 }
