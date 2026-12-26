@@ -478,7 +478,7 @@ export default function HomePage() {
               res.originalBytes > 0
                 ? Math.max(0, Math.round(((res.originalBytes - res.outputBytes) / res.originalBytes) * 100))
                 : 0;
-            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller · ${res.modeUsed})`);
+            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller · ${res.modeUsed}${res.note ? ` · ${res.note}` : ""})`);
           }
           outName = "compressed-docnivo.pdf";
         } else if (currentTool.id === "merge") {

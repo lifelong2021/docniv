@@ -137,7 +137,7 @@ export async function compressPdfRasterized(
 
   const pdfjs = await import("pdfjs-dist");
   if (!pdfjs.GlobalWorkerOptions.workerSrc) {
-    pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
   }
 
   const inputBytes = new Uint8Array(await file.arrayBuffer());
@@ -195,14 +195,20 @@ export async function compressPdfToTarget(
     mode?: "auto" | "structural" | "scan";
     targetBytes?: number | null;
   } = {}
-): Promise<CompressTargetResult> {
+): Promise<CompressTargetResult & { note?: string }> {
   const originalBytes = file.size;
   const mode = options.mode ?? "auto";
   const targetBytes = options.targetBytes && options.targetBytes > 0 ? options.targetBytes : null;
 
-  const structuralBytes = await compressPdfStructural(file);
+  let structuralBytes: Uint8Array | null = null;
+  try {
+    structuralBytes = await compressPdfStructural(file);
+  } catch {
+    structuralBytes = null;
+  }
+
   if (mode === "structural") {
-    if (structuralBytes.byteLength < originalBytes) {
+    if (structuralBytes && structuralBytes.byteLength < originalBytes) {
       return {
         bytes: structuralBytes,
         originalBytes,
@@ -215,11 +221,11 @@ export async function compressPdfToTarget(
       originalBytes,
       outputBytes: originalBytes,
       modeUsed: "original-kept",
+      note: "Already near structural minimum",
     };
   }
 
-  // If structural already meets target and user didn't force scan mode
-  if (mode === "auto" && targetBytes && structuralBytes.byteLength <= targetBytes) {
+  if (mode === "auto" && targetBytes && structuralBytes && structuralBytes.byteLength <= targetBytes) {
     return {
       bytes: structuralBytes,
       originalBytes,
@@ -230,28 +236,25 @@ export async function compressPdfToTarget(
 
   const candidates: Array<{ scale: number; quality: number }> = targetBytes
     ? [
-        { scale: 1.35, quality: 0.72 },
-        { scale: 1.15, quality: 0.58 },
-        { scale: 1.0, quality: 0.46 },
-        { scale: 0.85, quality: 0.35 },
-        { scale: 0.72, quality: 0.25 },
+        { scale: 1.2, quality: 0.65 },
+        { scale: 1.0, quality: 0.5 },
+        { scale: 0.85, quality: 0.38 },
+        { scale: 0.7, quality: 0.26 },
+        { scale: 0.55, quality: 0.18 },
       ]
     : [
-        { scale: 1.2, quality: 0.58 },
-        { scale: 1.0, quality: 0.45 },
+        { scale: 1.15, quality: 0.55 },
+        { scale: 0.9, quality: 0.4 },
       ];
 
-  let bestBytes: Uint8Array =
-    structuralBytes.byteLength < originalBytes
-      ? structuralBytes
-      : new Uint8Array(await file.arrayBuffer());
-  let bestMode: CompressTargetResult["modeUsed"] =
-    structuralBytes.byteLength < originalBytes ? "structural" : "original-kept";
+  let bestBytes: Uint8Array | null = null;
+  let bestMode: CompressTargetResult["modeUsed"] = "original-kept";
+  let lastRasterError = "";
 
   for (const cfg of candidates) {
     try {
       const rasterBytes = await compressPdfRasterized(file, cfg);
-      if (rasterBytes.byteLength < bestBytes.byteLength) {
+      if (!bestBytes || rasterBytes.byteLength < bestBytes.byteLength) {
         bestBytes = rasterBytes;
         bestMode = targetBytes ? "raster-target" : "raster-auto";
       }
@@ -263,15 +266,36 @@ export async function compressPdfToTarget(
           modeUsed: "raster-target",
         };
       }
-    } catch {
-      // Keep best candidate so far if a page fails rasterization
+    } catch (err) {
+      lastRasterError = err instanceof Error ? err.message : "raster failed";
     }
   }
 
+  if (bestBytes && bestBytes.byteLength < originalBytes) {
+    return {
+      bytes: bestBytes,
+      originalBytes,
+      outputBytes: bestBytes.byteLength,
+      modeUsed: bestMode,
+      note: targetBytes ? "Closest achievable below original" : undefined,
+    };
+  }
+
+  if (structuralBytes && structuralBytes.byteLength < originalBytes) {
+    return {
+      bytes: structuralBytes,
+      originalBytes,
+      outputBytes: structuralBytes.byteLength,
+      modeUsed: "structural",
+    };
+  }
+
+  const fallbackBytes = new Uint8Array(await file.arrayBuffer());
   return {
-    bytes: bestBytes,
+    bytes: fallbackBytes,
     originalBytes,
-    outputBytes: bestBytes.byteLength,
-    modeUsed: bestMode,
+    outputBytes: fallbackBytes.byteLength,
+    modeUsed: "original-kept",
+    note: lastRasterError ? `Raster error: ${lastRasterError.slice(0, 60)}` : "PDF already near minimum size",
   };
 }
