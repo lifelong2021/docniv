@@ -176,3 +176,102 @@ export async function compressPdfRasterized(
 
   return await outPdf.save({ useObjectStreams: true });
 }
+export async function getPdfPageCount(file: File): Promise<number> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  return pdf.getPageCount();
+}
+
+export interface CompressTargetResult {
+  bytes: Uint8Array;
+  originalBytes: number;
+  outputBytes: number;
+  modeUsed: "structural" | "raster-auto" | "raster-target" | "original-kept";
+}
+
+export async function compressPdfToTarget(
+  file: File,
+  options: {
+    mode?: "auto" | "structural" | "scan";
+    targetBytes?: number | null;
+  } = {}
+): Promise<CompressTargetResult> {
+  const originalBytes = file.size;
+  const mode = options.mode ?? "auto";
+  const targetBytes = options.targetBytes && options.targetBytes > 0 ? options.targetBytes : null;
+
+  const structuralBytes = await compressPdfStructural(file);
+  if (mode === "structural") {
+    if (structuralBytes.byteLength < originalBytes) {
+      return {
+        bytes: structuralBytes,
+        originalBytes,
+        outputBytes: structuralBytes.byteLength,
+        modeUsed: "structural",
+      };
+    }
+    return {
+      bytes: new Uint8Array(await file.arrayBuffer()),
+      originalBytes,
+      outputBytes: originalBytes,
+      modeUsed: "original-kept",
+    };
+  }
+
+  // If structural already meets target and user didn't force scan mode
+  if (mode === "auto" && targetBytes && structuralBytes.byteLength <= targetBytes) {
+    return {
+      bytes: structuralBytes,
+      originalBytes,
+      outputBytes: structuralBytes.byteLength,
+      modeUsed: "structural",
+    };
+  }
+
+  const candidates: Array<{ scale: number; quality: number }> = targetBytes
+    ? [
+        { scale: 1.35, quality: 0.72 },
+        { scale: 1.15, quality: 0.58 },
+        { scale: 1.0, quality: 0.46 },
+        { scale: 0.85, quality: 0.35 },
+        { scale: 0.72, quality: 0.25 },
+      ]
+    : [
+        { scale: 1.2, quality: 0.58 },
+        { scale: 1.0, quality: 0.45 },
+      ];
+
+  let bestBytes: Uint8Array =
+    structuralBytes.byteLength < originalBytes
+      ? structuralBytes
+      : new Uint8Array(await file.arrayBuffer());
+  let bestMode: CompressTargetResult["modeUsed"] =
+    structuralBytes.byteLength < originalBytes ? "structural" : "original-kept";
+
+  for (const cfg of candidates) {
+    try {
+      const rasterBytes = await compressPdfRasterized(file, cfg);
+      if (rasterBytes.byteLength < bestBytes.byteLength) {
+        bestBytes = rasterBytes;
+        bestMode = targetBytes ? "raster-target" : "raster-auto";
+      }
+      if (targetBytes && rasterBytes.byteLength <= targetBytes) {
+        return {
+          bytes: rasterBytes,
+          originalBytes,
+          outputBytes: rasterBytes.byteLength,
+          modeUsed: "raster-target",
+        };
+      }
+    } catch {
+      // Keep best candidate so far if a page fails rasterization
+    }
+  }
+
+  return {
+    bytes: bestBytes,
+    originalBytes,
+    outputBytes: bestBytes.byteLength,
+    modeUsed: bestMode,
+  };
+}

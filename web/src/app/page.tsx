@@ -6,7 +6,7 @@ import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
 import { MergePreviewRail } from "../components/MergePreviewRail";
-import { mergePdfFiles, splitPdfByRanges, removePdfPages, rotatePdfPages, reorderPdfPages, imagesToPdf, parsePageRanges, compressPdfStructural, compressPdfRasterized, downloadPdfBytes } from "../lib/pdfClient";
+import { mergePdfFiles, splitPdfByRanges, removePdfPages, rotatePdfPages, reorderPdfPages, imagesToPdf, parsePageRanges, compressPdfStructural, compressPdfRasterized, compressPdfToTarget, getPdfPageCount, downloadPdfBytes } from "../lib/pdfClient";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -149,6 +149,12 @@ function formatBytes(bytes: number) {
 export default function HomePage() {
   const [activeToolId, setActiveToolId] = useState<ToolId>("merge");
   const [scanCompress, setScanCompress] = useState(false);
+  const [compressMode, setCompressMode] = useState<"auto" | "structural" | "scan">("auto");
+  const [targetUnit, setTargetUnit] = useState<"KB" | "MB">("KB");
+  const [targetSizeValue, setTargetSizeValue] = useState<string>("");
+  const [pdfPageCount, setPdfPageCount] = useState<number>(0);
+  const [removedPagesSet, setRemovedPagesSet] = useState<Set<number>>(new Set());
+  const [lastSizeSummary, setLastSizeSummary] = useState<string>("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -159,6 +165,7 @@ export default function HomePage() {
       setActiveToolId(toolParam as ToolId);
     }
   }, []);
+
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<MenuKey | "All">("All");
   const [quickFilter, setQuickFilter] = useState<string>("");
@@ -167,6 +174,28 @@ export default function HomePage() {
   const [dragActive, setDragActive] = useState<boolean>(false);
 
   const [files, setFiles] = useState<File[]>([]);
+
+  useEffect(() => {
+    const firstPdf = files.find((f) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf"));
+    if (!firstPdf) {
+      setPdfPageCount(0);
+      setRemovedPagesSet(new Set());
+      return;
+    }
+    let cancelled = false;
+    getPdfPageCount(firstPdf)
+      .then((count) => {
+        if (cancelled) return;
+        setPdfPageCount(count);
+        setRemovedPagesSet(new Set());
+      })
+      .catch(() => {
+        if (!cancelled) setPdfPageCount(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [files]);
   const [activeFileIndex, setActiveFileIndex] = useState<number>(0);
   const [filePageCounts, setFilePageCounts] = useState<Record<string, number>>({});
   const [dragIdx, setDragIdx] = useState<number | null>(null);
@@ -421,7 +450,34 @@ export default function HomePage() {
         const primaryFile = files[0];
 
         if (currentTool.id === "compress") {
-          outBytes = scanCompress ? await compressPdfRasterized(primaryFile, { scale: 1.25, quality: 0.6 }) : await compressPdfStructural(primaryFile);
+          {
+            const parsedNum = Number(targetSizeValue);
+            const targetBytes =
+              Number.isFinite(parsedNum) && parsedNum > 0
+                ? targetUnit === "MB"
+                  ? parsedNum * 1024 * 1024
+                  : parsedNum * 1024
+                : null;
+            const effectiveMode = scanCompress ? "scan" : compressMode;
+            const res = await compressPdfToTarget(primaryFile, {
+              mode: effectiveMode,
+              targetBytes,
+            });
+            outBytes = res.bytes;
+            const origLabel =
+              res.originalBytes >= 1024 * 1024
+                ? `${(res.originalBytes / (1024 * 1024)).toFixed(2)} MB`
+                : `${Math.round(res.originalBytes / 1024)} KB`;
+            const outLabel =
+              res.outputBytes >= 1024 * 1024
+                ? `${(res.outputBytes / (1024 * 1024)).toFixed(2)} MB`
+                : `${Math.round(res.outputBytes / 1024)} KB`;
+            const pct =
+              res.originalBytes > 0
+                ? Math.max(0, Math.round(((res.originalBytes - res.outputBytes) / res.originalBytes) * 100))
+                : 0;
+            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller · ${res.modeUsed})`);
+          }
           outName = "compressed-docnivo.pdf";
         } else if (currentTool.id === "merge") {
           outBytes = await mergePdfFiles(files);
