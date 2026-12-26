@@ -98,6 +98,19 @@ const MENUS: { key: MenuKey; short: string; iconBg: string }[] = [
 
 const MENU_BADGE_MAP = Object.fromEntries(MENUS.map((m) => [m.key, m.iconBg])) as Record<MenuKey, string>;
 
+const BACKEND_COMING_SOON_IDS = new Set<string>([
+  "ocr-pdf",
+  "pdf-to-word",
+  "word-to-pdf",
+  "pdf-to-excel",
+  "excel-to-pdf",
+  "pdf-to-ppt",
+  "ppt-to-pdf",
+  "esign-pdf",
+  "redact-pdf",
+  "compare-pdf",
+]);
+
 const ALL_TOOLS: ToolItem[] = [
   { id: "merge", label: "Merge PDF", menu: "Organize", icon: Layers, accept: "application/pdf", multiple: true, popular: true, summary: "Combine multiple PDFs in custom order." },
   { id: "split", label: "Split PDF", menu: "Organize", icon: Scissors, accept: "application/pdf", summary: "Split by ranges or extract sections." },
@@ -340,6 +353,7 @@ export default function HomePage() {
   const totalBytes = files.reduce((acc, f) => acc + f.size, 0);
 
   const selectTool = (tool: ToolItem, scroll = false) => {
+    if (BACKEND_COMING_SOON_IDS.has(tool.id)) return;
     setActiveToolId(tool.id);
     if (tool.aiMode) setAiMode(tool.aiMode);
     setOpenMenu(null);
@@ -767,7 +781,7 @@ export default function HomePage() {
                             const sel = activeToolId === tool.id;
                             return (
                               <li key={tool.id}>
-                                <button
+                                <button disabled={BACKEND_COMING_SOON_IDS.has(tool.id)}
                                   type="button"
                                   onClick={() => {
                                     selectTool(tool, true);
@@ -852,7 +866,7 @@ export default function HomePage() {
                               const sel = activeToolId === tool.id;
                               return (
                                 <li key={tool.id}>
-                                  <button
+                                  <button disabled={BACKEND_COMING_SOON_IDS.has(tool.id)}
                                     type="button"
                                     onClick={() => {
                                       selectTool(tool, true);
@@ -976,7 +990,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => setHistoryOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-800 transition"
+              className="hidden md:inline-flex inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-800 transition"
             >
               <Clock className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Recent</span>
@@ -1984,7 +1998,7 @@ export default function HomePage() {
               <Globe className="w-3.5 h-3.5 text-zinc-400" />
               <span>English · EN</span>
             </div>
-            <div>© 2026 Docnivo · Crafted for local-first document work</div>
+            <div>© 2026 Docnivo · PDF work, made simple</div>
           </div>
         </div>
       </footer>
