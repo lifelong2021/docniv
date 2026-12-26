@@ -221,6 +221,8 @@ export default function HomePage() {
 
   const [recentJobs, setRecentJobs] = useState<RecentJob[]>([]);
   const [mobileSideMenuOpen, setMobileSideMenuOpen] = useState(false);
+  const [mobileContactOpen, setMobileContactOpen] = useState(false);
+  const drawerLeaveTimerRef = useRef<number | null>(null);
   const [mobileConvertOpen, setMobileConvertOpen] = useState(false);
   const [mobileAllToolsOpen, setMobileAllToolsOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -875,9 +877,25 @@ export default function HomePage() {
             className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
             onClick={() => setMobileSideMenuOpen(false)}
           />
-          <aside className="fixed right-0 top-0 bottom-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl">
+          <aside
+            onMouseEnter={() => {
+              if (drawerLeaveTimerRef.current) {
+                window.clearTimeout(drawerLeaveTimerRef.current);
+                drawerLeaveTimerRef.current = null;
+              }
+            }}
+            onMouseLeave={() => {
+              drawerLeaveTimerRef.current = window.setTimeout(() => {
+                setMobileConvertOpen(false);
+                setMobileAllToolsOpen(false);
+                setMobileContactOpen(false);
+                setMobileSideMenuOpen(false);
+              }, 180);
+            }}
+            className="fixed right-0 top-0 bottom-0 flex w-80 max-w-[88vw] flex-col bg-white shadow-2xl border-l border-zinc-200"
+          >
             <div className="flex h-16 items-center justify-between border-b border-zinc-200 px-4">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <img src="/logo.png" alt="Docnivo" className="h-7 w-7 rounded-md object-contain" />
                 <span className="text-base font-bold tracking-tight text-zinc-950">Docnivo</span>
               </div>
@@ -891,135 +909,142 @@ export default function HomePage() {
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto p-4 space-y-5">
-              <div>
-                <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  PDF Tools
-                </div>
-                <div className="mt-2 flex flex-col gap-1 text-sm font-medium text-zinc-700">
-                  <Link href="/merge-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
-                    Merge PDF
-                  </Link>
-                  <Link href="/split-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
-                    Split PDF
-                  </Link>
-                  <Link href="/compress-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
-                    Compress PDF
-                  </Link>
-                  <Link href="/jpg-to-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
-                    JPG to PDF
-                  </Link>
-
-                  <div className="mt-1 rounded-xl border border-zinc-100 bg-zinc-50/70">
-                    <button
-                      type="button"
-                      onClick={() => setMobileConvertOpen((v) => !v)}
-                      className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium text-zinc-800"
-                    >
-                      <span>Convert PDF</span>
-                      <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileConvertOpen ? "rotate-180" : ""}`} />
-                    </button>
-                    {mobileConvertOpen && (
-                      <div className="flex flex-col gap-0.5 border-t border-zinc-100 px-2 py-2 text-xs text-zinc-700">
-                        {ALL_TOOLS.filter((t) => t.menu === "Convert To" || t.menu === "Convert From").map((tool) => (
-                          <button
-                            key={tool.id}
-                            type="button"
-                            onClick={() => {
-                              selectTool(tool, true);
-                              setMobileSideMenuOpen(false);
-                            }}
-                            className="rounded-lg px-2.5 py-1.5 text-left hover:bg-white hover:text-red-700"
-                          >
-                            {tool.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-1 rounded-xl border border-zinc-100 bg-zinc-50/70">
-                    <button
-                      type="button"
-                      onClick={() => setMobileAllToolsOpen((v) => !v)}
-                      className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium text-zinc-800"
-                    >
-                      <span>All PDF Tools</span>
-                      <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileAllToolsOpen ? "rotate-180" : ""}`} />
-                    </button>
-                    {mobileAllToolsOpen && (
-                      <div className="max-h-60 overflow-y-auto flex flex-col gap-0.5 border-t border-zinc-100 px-2 py-2 text-xs text-zinc-700">
-                        {ALL_TOOLS.map((tool) => (
-                          <button
-                            key={tool.id}
-                            type="button"
-                            onClick={() => {
-                              selectTool(tool, true);
-                              setMobileSideMenuOpen(false);
-                            }}
-                            className="rounded-lg px-2.5 py-1.5 text-left hover:bg-white hover:text-red-700"
-                          >
-                            {tool.label}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileSideMenuOpen(false);
-                      setHistoryOpen(true);
-                    }}
-                    className="mt-1 rounded-lg px-3 py-2 text-left hover:bg-zinc-100 hover:text-zinc-950"
-                  >
-                    Recent Jobs {recentJobs.length > 0 ? `(${recentJobs.length})` : ""}
-                  </button>
-                </div>
+            <nav className="flex-1 overflow-y-auto p-4 space-y-4">
+              <div className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+                <Link href="/merge-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">Merge PDF</Link>
+                <Link href="/split-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">Split PDF</Link>
+                <Link href="/compress-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">Compress PDF</Link>
+                <Link href="/jpg-to-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">JPG to PDF</Link>
               </div>
 
-              <div className="border-t border-zinc-100 pt-4">
-                <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Contact Us
-                </div>
-                <div className="mt-2 rounded-xl border border-zinc-100 bg-zinc-50 px-3 py-2.5">
-                  <div className="text-[11px] font-medium text-zinc-500">Support Email</div>
-                  <div className="mt-1 flex items-center justify-between gap-2">
-                    <a
-                      href="mailto:docniv.app@gmail.com"
-                      className="truncate text-xs font-semibold text-red-600 hover:underline"
-                    >
-                      docniv.app@gmail.com
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard?.writeText("docniv.app@gmail.com");
-                        setCopiedEmail(true);
-                        setTimeout(() => setCopiedEmail(false), 1800);
-                      }}
-                      className="shrink-0 rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-100"
-                    >
-                      {copiedEmail ? "Copied" : "Copy"}
-                    </button>
+              <div
+                onMouseEnter={() => setMobileConvertOpen(true)}
+                onMouseLeave={() => setMobileConvertOpen(false)}
+                className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setMobileConvertOpen((v) => !v)}
+                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-semibold text-zinc-900"
+                >
+                  <span>Convert PDF</span>
+                  <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileConvertOpen ? "rotate-180" : ""}`} />
+                </button>
+                {mobileConvertOpen && (
+                  <div className="flex flex-col gap-0.5 border-t border-zinc-200/70 bg-white p-2 text-xs text-zinc-700">
+                    {ALL_TOOLS.filter((t) => t.menu === "Convert To" || t.menu === "Convert From").map((tool) => (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        onClick={() => {
+                          selectTool(tool, true);
+                          setMobileSideMenuOpen(false);
+                        }}
+                        className="rounded-lg px-2.5 py-1.5 text-left hover:bg-red-50 hover:text-red-700"
+                      >
+                        {tool.label}
+                      </button>
+                    ))}
                   </div>
-                </div>
-                <div className="mt-2 flex flex-col gap-1 text-sm font-medium text-zinc-700">
-                  <Link href="/about" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-zinc-100 hover:text-zinc-950">
-                    About Us
-                  </Link>
-                  <Link href="/privacy-policy" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-zinc-100 hover:text-zinc-950">
-                    Privacy Policy
-                  </Link>
-                  <Link href="/terms" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-zinc-100 hover:text-zinc-950">
-                    Terms &amp; Conditions
-                  </Link>
-                </div>
+                )}
+              </div>
+
+              <div
+                onMouseEnter={() => setMobileAllToolsOpen(true)}
+                onMouseLeave={() => setMobileAllToolsOpen(false)}
+                className="rounded-2xl border border-zinc-200/80 bg-zinc-50/70 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setMobileAllToolsOpen((v) => !v)}
+                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-semibold text-zinc-900"
+                >
+                  <span>All PDF Tools</span>
+                  <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileAllToolsOpen ? "rotate-180" : ""}`} />
+                </button>
+                {mobileAllToolsOpen && (
+                  <div className="max-h-60 overflow-y-auto flex flex-col gap-0.5 border-t border-zinc-200/70 bg-white p-2 text-xs text-zinc-700">
+                    {ALL_TOOLS.map((tool) => (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        onClick={() => {
+                          selectTool(tool, true);
+                          setMobileSideMenuOpen(false);
+                        }}
+                        className="rounded-lg px-2.5 py-1.5 text-left hover:bg-red-50 hover:text-red-700"
+                      >
+                        {tool.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileSideMenuOpen(false);
+                  setHistoryOpen(true);
+                }}
+                className="w-full rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-left text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+              >
+                Recent Jobs {recentJobs.length > 0 ? `(${recentJobs.length})` : ""}
+              </button>
+
+              <div
+                onMouseEnter={() => setMobileContactOpen(true)}
+                onMouseLeave={() => setMobileContactOpen(false)}
+                className="rounded-2xl border border-zinc-200 bg-zinc-50/80 overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setMobileContactOpen((v) => !v)}
+                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-semibold text-zinc-900"
+                >
+                  <span>Contact Us</span>
+                  <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileContactOpen ? "rotate-180" : ""}`} />
+                </button>
+                {mobileContactOpen && (
+                  <div className="space-y-2 border-t border-zinc-200/80 bg-white p-2.5">
+                    <div className="rounded-xl border border-zinc-200/80 bg-zinc-50 px-3 py-2">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Support Email</div>
+                      <div className="mt-0.5 flex items-center justify-between gap-2">
+                        <a href="mailto:docniv.app@gmail.com" className="truncate text-xs font-semibold text-red-600 hover:underline">
+                          docniv.app@gmail.com
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            navigator.clipboard?.writeText("docniv.app@gmail.com");
+                            setCopiedEmail(true);
+                            setTimeout(() => setCopiedEmail(false), 1800);
+                          }}
+                          className="shrink-0 rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-100"
+                        >
+                          {copiedEmail ? "Copied" : "Copy"}
+                        </button>
+                      </div>
+                    </div>
+
+                    <Link href="/about" onClick={() => setMobileSideMenuOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
+                      <div className="text-xs font-semibold text-zinc-950">About Us</div>
+                      <div className="text-[11px] text-zinc-500">Zero-backend local PDF architecture</div>
+                    </Link>
+                    <Link href="/privacy-policy" onClick={() => setMobileSideMenuOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
+                      <div className="text-xs font-semibold text-zinc-950">Privacy Policy</div>
+                      <div className="text-[11px] text-zinc-500">In-browser processing &amp; no uploads</div>
+                    </Link>
+                    <Link href="/terms" onClick={() => setMobileSideMenuOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
+                      <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
+                      <div className="text-[11px] text-zinc-500">Usage terms · Surat, Gujarat</div>
+                    </Link>
+                  </div>
+                )}
               </div>
             </nav>
 
-            <div className="border-t border-zinc-100 px-4 py-3 text-[11px] text-zinc-500">
+            <div className="border-t border-zinc-200 px-4 py-3 text-[11px] text-zinc-500">
               Docnivo · Surat, Gujarat, India
             </div>
           </aside>

@@ -1,58 +1,55 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | Docnivo",
-  description: "Terms of service for using Docnivo browser-based PDF tools.",
-  alternates: { canonical: "https://docnivo.in/terms" },
-};
-
-export default function TermsPage() {
+export default function Page() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-12 text-zinc-800 space-y-6">
-      <div className="flex items-center justify-between border-b border-zinc-200 pb-4">
-        <h1 className="text-2xl font-bold text-zinc-950">Terms &amp; Conditions</h1>
-        <Link href="/" className="text-sm font-medium text-red-600 hover:underline">
-          Back to Docnivo
-        </Link>
-      </div>
-      <p className="text-xs text-zinc-500">Effective Date: December 26, 2026 · Domain: docnivo.in</p>
+    <div className="min-h-screen bg-[#fafafa] text-zinc-900">
+      <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
+          <Link href="/" className="flex items-center gap-2.5">
+            <img src="/logo.png" alt="Docnivo" className="h-8 w-8 rounded-lg object-contain" />
+            <span className="text-lg font-bold tracking-tight text-zinc-950">Docnivo</span>
+          </Link>
+          <nav className="flex items-center gap-2 text-xs font-medium text-zinc-600">
+            <Link href="/about" className="rounded-lg px-3 py-1.5 hover:bg-zinc-100 hover:text-zinc-950">About</Link>
+            <Link href="/privacy-policy" className="rounded-lg px-3 py-1.5 hover:bg-zinc-100 hover:text-zinc-950">Privacy</Link>
+            <Link href="/terms" className="rounded-lg px-3 py-1.5 hover:bg-zinc-100 hover:text-zinc-950">Terms</Link>
+            <Link href="/" className="rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700">Open Tools</Link>
+          </nav>
+        </div>
+      </header>
 
-      <section className="space-y-2 text-sm leading-relaxed">
-        <h2 className="text-base font-semibold text-zinc-900">1. Acceptance of Terms</h2>
-        <p>
-          By accessing or using Docnivo (https://docnivo.in), you agree to these Terms &amp; Conditions and all
-          applicable laws.
-        </p>
-      </section>
+      <main className="mx-auto max-w-5xl px-5 py-12 space-y-8">
+        <section className="rounded-3xl border border-zinc-200/80 bg-white p-8 shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-[11px] font-semibold text-red-700">
+            Terms of Use
+          </div>
+          <h1 className="mt-4 text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950">Terms & Conditions</h1>
+          <p className="mt-3 max-w-2xl text-sm sm:text-base text-zinc-600 leading-relaxed">Clear operating terms for using Docnivo tools on docnivo.in.</p>
+        </section>
 
-      <section className="space-y-2 text-sm leading-relaxed">
-        <h2 className="text-base font-semibold text-zinc-900">2. Acceptable Use &amp; File Rights</h2>
-        <p>
-          You are solely responsible for the files you process and confirm you have the legal right to merge, split,
-          compress, or convert them. Do not use Docnivo for unlawful, infringing, or harmful material.
-        </p>
-      </section>
+        <section className="grid grid-cols-1 gap-5">
+          <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-950">Acceptable Use &amp; Verification</h2>
+            <p className="text-sm text-zinc-600 leading-relaxed">Always inspect generated PDFs before submitting to official portals. You retain full ownership and responsibility for the files you process.</p>
+          </div>
+          <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 space-y-2">
+            <h2 className="text-base font-semibold text-zinc-950">Governing Law</h2>
+            <p className="text-sm text-zinc-600 leading-relaxed">These terms are governed by the laws of India, with jurisdiction in Surat, Gujarat.</p>
+          </div>
+        </section>
 
-      <section className="space-y-2 text-sm leading-relaxed">
-        <h2 className="text-base font-semibold text-zinc-900">3. As-Is Service &amp; Backups</h2>
-        <p>
-          Docnivo is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis without warranties of
-          uninterrupted availability or lossless output across every PDF format. Always keep backup copies of
-          important original documents.
-        </p>
-      </section>
-
-      <section className="space-y-2 text-sm leading-relaxed">
-        <h2 className="text-base font-semibold text-zinc-900">4. Governing Law &amp; Contact</h2>
-        <p>
-          These terms are governed by the laws of India, with jurisdiction in Surat, Gujarat. Contact{" "}
-          <a href="mailto:docniv.app@gmail.com" className="text-red-600 underline">
-            docniv.app@gmail.com
-          </a>{" "}
-          for support or notices.
-        </p>
-      </section>
-    </main>
+        <section className="rounded-2xl border border-zinc-200 bg-white p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Support &amp; Jurisdiction</div>
+            <div className="mt-1 text-sm text-zinc-700">
+              Contact <a href="mailto:docniv.app@gmail.com" className="font-semibold text-red-600 hover:underline">docniv.app@gmail.com</a> · Surat, Gujarat, India
+            </div>
+          </div>
+          <Link href="/" className="inline-flex items-center justify-center rounded-xl bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800">
+            Back to PDF Workspace
+          </Link>
+        </section>
+      </main>
+    </div>
   );
 }
