@@ -625,7 +625,7 @@ export default function HomePage() {
       const detail = err instanceof Error ? err.message : String(err);
       const msg = isClientTool
         ? `Local PDF processing failed: ${detail}`
-        : `Backend unreachable at ${API_URL}. Run uvicorn on Cloud + Edge.`;
+        : `Backend unreachable at ${API_URL}. Run uvicorn on 100% Local Engine.`;
       setError(msg);
       setStatus("");
       setProgress(0);
@@ -1859,12 +1859,12 @@ export default function HomePage() {
                 <div className="flex items-center justify-between text-zinc-400">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                    Cloud + Edge
+                    100% Local Engine
                   </span>
                   <span className="text-[10px] text-amber-300/90">ENGINE</span>
                 </div>
                 <div className="space-y-1 text-[10px] text-zinc-300">
-                  <div className="text-zinc-500">$ POST /v1/jobs/merge</div>
+                  <div className="text-zinc-500">$ pdf-lib + pdfjs-dist + fflate (In-Browser)</div>
                   <div>200 OK · 142ms · SHA256 verified</div>
                 </div>
                 <div className="text-[10px] text-zinc-400 group-hover:text-white transition-colors">
@@ -1917,6 +1917,22 @@ export default function HomePage() {
         </section>
 
       </main>
+      {/* Mobile Floating Recent Jobs Button */}
+      <button
+        type="button"
+        data-testid="mobile-recent-fab"
+        onClick={() => setHistoryOpen(true)}
+        aria-label="Open recent jobs"
+        className="md:hidden fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-xl hover:bg-zinc-800 transition"
+      >
+        <Clock className="h-3.5 w-3.5 text-red-400" />
+        <span>Recent</span>
+        {recentJobs.length > 0 && (
+          <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            {recentJobs.length}
+          </span>
+        )}
+      </button>
 
       
       {/* Premium Studio Footer */}
@@ -1931,7 +1947,7 @@ export default function HomePage() {
                 </span>
               </div>
               <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
-                A focused PDF studio combining client-side inspection rails with a self-hosted FastAPI processing backend.
+                A focused PDF studio combining client-side inspection rails with zero-backend browser execution and no file uploads.
               </p>
             </div>
 
@@ -1949,13 +1965,13 @@ export default function HomePage() {
                 <ul className="space-y-2.5 text-zinc-300">
                   <li><button type="button" onClick={() => setHistoryOpen(true)} className="hover:text-white transition-colors">Recent Jobs</button></li>
                   <li><span className="text-zinc-500">OCR &amp; Conversion</span></li>
-                  <li><span className="text-zinc-500">Batch API</span></li>
+                  <li><span className="text-zinc-500">JPG to PDF</span></li>
                 </ul>
               </div>
               <div className="space-y-3">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Governance</div>
                 <ul className="space-y-2.5 text-zinc-300">
-                  <li><span className="text-zinc-500">Security Notes</span></li>
+                  <li><span className="text-zinc-500">About Docnivo</span></li>
                   <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                   <li><Link href="/terms" className="hover:text-white transition-colors">Terms and Conditions</Link></li>
                 </ul>
