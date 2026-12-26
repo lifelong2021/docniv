@@ -1368,9 +1368,6 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5 space-y-4">
               <div className="inline-flex items-center gap-2.5">
-                <span className="h-8 w-8 rounded-lg bg-red-600 text-white font-bold text-xs flex items-center justify-center">
-                  DN
-                </span>
                 <span className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-white"><img src="/logo.png" alt="Docnivo" className="w-7 h-7 rounded-lg object-cover shrink-0" /><span>Docnivo</span></span>
                 <span className="ml-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono text-emerald-300">
                   v1 Studio
