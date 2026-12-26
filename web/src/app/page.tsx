@@ -1017,10 +1017,10 @@ export default function HomePage() {
               )}
             </button>
 
-            
-          
-            <StatusDotButton status={engineStatus} align="right" /></div>
+            <div className="hidden md:inline-flex"><StatusDotButton status={engineStatus} align="right" /></div>
+          </div>
                     <div className="flex md:hidden items-center gap-1.5 shrink-0">
+<div className="flex md:hidden items-center gap-1.5 shrink-0">
               <StatusDotButton status={engineStatus} align="right" />
               <button
               type="button"
@@ -1030,6 +1030,7 @@ export default function HomePage() {
             >
               <Menu className="h-5 w-5" />
             </button>
+            </div>
             </div>
 </div>
       </header>
