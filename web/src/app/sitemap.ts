@@ -12,5 +12,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/about`, lastModified, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/privacy-policy`, lastModified, changeFrequency: "monthly", priority: 0.4 },
     { url: `${base}/terms`, lastModified, changeFrequency: "monthly", priority: 0.4 },
+    { url: "https://docnivo.in/compress-pdf-to-100kb", lastModified: new Date() },
+    { url: "https://docnivo.in/compress-pdf-to-200kb", lastModified: new Date() },
+    { url: "https://docnivo.in/compress-pdf-to-500kb", lastModified: new Date() },
+    { url: "https://docnivo.in/compress-pdf-to-1mb", lastModified: new Date() },
+    { url: "https://docnivo.in/rotate-pdf", lastModified: new Date() },
+    { url: "https://docnivo.in/delete-pdf-pages", lastModified: new Date() },
+    { url: "https://docnivo.in/organize-pdf", lastModified: new Date() },
+    { url: "https://docnivo.in/pdf-to-jpg", lastModified: new Date() },
   ];
 }

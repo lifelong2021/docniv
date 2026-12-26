@@ -1,7 +1,8 @@
-﻿import "./globals.css";
+import "./globals.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  manifest: "/manifest.json",
   title: "Docnivo — PDF work, made simple.",
   description: "Fast, clean PDF tools starting with Merge PDF.",
 };

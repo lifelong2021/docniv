@@ -1,0 +1,21 @@
+{
+  "name": "Docnivo — Local PDF Studio",
+  "short_name": "Docnivo",
+  "description": "100% client-side PDF merge, split, compress, and image-to-PDF tools with zero uploads.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#dc2626",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
