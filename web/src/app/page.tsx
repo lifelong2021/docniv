@@ -6,7 +6,7 @@ import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
 import { MergePreviewRail } from "../components/MergePreviewRail";
-import { mergePdfFiles, downloadPdfBytes } from "../lib/pdfClient";
+import { mergePdfFiles, splitPdfByRanges, removePdfPages, rotatePdfPages, reorderPdfPages, imagesToPdf, parsePageRanges, downloadPdfBytes } from "../lib/pdfClient";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -387,9 +387,64 @@ export default function HomePage() {
     setStatus("Processing locally...");
     setProgress(25);
     try {
-      if (currentTool.id === "merge") {
+      const clientTools = new Set([
+        "merge",
+        "split",
+        "extract-pages",
+        "remove-pages",
+        "organize-pdf",
+        "rotate",
+        "jpg-to-pdf",
+        "scan-to-pdf",
+      ]);
+
+      if (clientTools.has(currentTool.id)) {
         setProgress(55);
-        const mergedBytes = await mergePdfFiles(files);
+        let outBytes: Uint8Array;
+        let outName = `${currentTool.id}-docnivo.pdf`;
+        const primaryFile = files[0];
+
+        if (currentTool.id === "merge") {
+          outBytes = await mergePdfFiles(files);
+          outName = "merged-docnivo.pdf";
+        } else if (currentTool.id === "jpg-to-pdf" || currentTool.id === "scan-to-pdf") {
+          outBytes = await imagesToPdf(files);
+          outName = "images-docnivo.pdf";
+        } else {
+          const { PDFDocument } = await import("pdf-lib");
+          const srcDoc = await PDFDocument.load(new Uint8Array(await primaryFile.arrayBuffer()));
+          const totalPages = srcDoc.getPageCount();
+          const normalizedRange = pageRanges.replace(/\bend\b/gi, String(totalPages));
+          const parsedPages = parsePageRanges(normalizedRange, totalPages);
+
+          if (currentTool.id === "split" || currentTool.id === "extract-pages") {
+            outBytes = await splitPdfByRanges(primaryFile, parsedPages);
+            outName = "extracted-docnivo.pdf";
+          } else if (currentTool.id === "remove-pages") {
+            outBytes = await removePdfPages(primaryFile, parsedPages);
+            outName = "trimmed-docnivo.pdf";
+          } else if (currentTool.id === "rotate") {
+            const angleMatch = pageRanges.match(/\b(90|180|270)\b/);
+            const angle: 90 | 180 | 270 =
+              angleMatch?.[1] === "180" ? 180 : angleMatch?.[1] === "270" ? 270 : 90;
+            outBytes = await rotatePdfPages(primaryFile, angle);
+            outName = "rotated-docnivo.pdf";
+          } else {
+            const hasCustomOrder =
+              Array.isArray(pagePlan) &&
+              pagePlan.length === totalPages &&
+              pagePlan.some((p, i) => (p.pageNumber ?? i + 1) !== i + 1);
+
+            if (hasCustomOrder) {
+              const order = pagePlan.map((p, i) => p.pageNumber ?? i + 1);
+              outBytes = await reorderPdfPages(primaryFile, order);
+            } else {
+              outBytes = await rotatePdfPages(primaryFile, 90);
+            }
+            outName = "organized-docnivo.pdf";
+          }
+        }
+
         const elapsed = Math.round(performance.now() - startedAt);
         const localId = `local-${Date.now()}`;
         setJobId(localId);
@@ -398,7 +453,7 @@ export default function HomePage() {
         setStatus("completed");
         setReady(true);
         setBusy(false);
-        downloadPdfBytes(mergedBytes, "merged-docnivo.pdf");
+        downloadPdfBytes(outBytes, outName);
         saveRecentJob({
           id: localId,
           toolId: currentTool.id,
@@ -408,10 +463,9 @@ export default function HomePage() {
           elapsedMs: elapsed,
           completedAt: new Date().toISOString(),
         });
-        showToast("success", "Merged locally & downloaded!");
+        showToast("success", `${currentTool.label} completed locally!`);
         return;
       }
-
       setStatus("Uploading...");
       const res = await fetch(`${API_URL}/api/jobs/upload`, { method: "POST", body: form });
       const data = await res.json();

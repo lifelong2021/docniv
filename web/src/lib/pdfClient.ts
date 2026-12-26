@@ -1,5 +1,33 @@
 import { PDFDocument, degrees } from "pdf-lib";
 
+export function parsePageRanges(input: string, totalPages: number): number[] {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+
+  const result = new Set<number>();
+  for (const part of trimmed.split(",")) {
+    const token = part.trim();
+    if (!token) continue;
+
+    if (token.includes("-")) {
+      const [startRaw, endRaw] = token.split("-").map((s) => Number(s.trim()));
+      if (!Number.isFinite(startRaw) || !Number.isFinite(endRaw)) continue;
+      const start = Math.max(1, Math.min(startRaw, endRaw));
+      const end = Math.min(totalPages, Math.max(startRaw, endRaw));
+      for (let p = start; p <= end; p++) result.add(p);
+    } else {
+      const pageNum = Number(token);
+      if (Number.isFinite(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+        result.add(pageNum);
+      }
+    }
+  }
+
+  return Array.from(result);
+}
+
 export async function mergePdfFiles(files: File[]): Promise<Uint8Array> {
   const merged = await PDFDocument.create();
 
@@ -27,6 +55,18 @@ export async function splitPdfByRanges(
   const pages = await out.copyPages(src, indices);
   pages.forEach((page) => out.addPage(page));
   return out.save();
+}
+
+export async function removePdfPages(
+  file: File,
+  pagesToRemove1Based: number[]
+): Promise<Uint8Array> {
+  const src = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()));
+  const removeSet = new Set(pagesToRemove1Based);
+  const keepPages = Array.from({ length: src.getPageCount() }, (_, i) => i + 1).filter(
+    (p) => !removeSet.has(p)
+  );
+  return splitPdfByRanges(file, keepPages);
 }
 
 export async function rotatePdfPages(
