@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command } from "lucide-react";
 import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
@@ -1590,8 +1592,8 @@ export default function HomePage() {
                 <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Governance</div>
                 <ul className="space-y-2.5 text-zinc-300">
                   <li><span className="text-zinc-500">Security Notes</span></li>
-                  <li><span className="text-zinc-500">Privacy Charter</span></li>
-                  <li><span className="text-zinc-500">Terms of Use</span></li>
+                  <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                  <li><Link href="/terms" className="hover:text-white transition-colors">Terms and Conditions</Link></li>
                 </ul>
               </div>
             </div>
