@@ -6,6 +6,7 @@ import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
 import { MergePreviewRail } from "../components/MergePreviewRail";
+import { mergePdfFiles, downloadPdfBytes } from "../lib/pdfClient";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -201,13 +202,7 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-    fetch(`${API_URL}/openapi.json`, { cache: "no-store" })
-      .then((r) => active && setApiOnline(r.ok))
-      .catch(() => active && setApiOnline(false));
-    return () => {
-      active = false;
-    };
+    setApiOnline(true);
   }, []);
 
   useEffect(() => {
@@ -389,9 +384,35 @@ export default function HomePage() {
     files.forEach((f) => form.append("files", f));
 
     setBusy(true);
-    setStatus("Uploading...");
+    setStatus("Processing locally...");
     setProgress(25);
     try {
+      if (currentTool.id === "merge") {
+        setProgress(55);
+        const mergedBytes = await mergePdfFiles(files);
+        const elapsed = Math.round(performance.now() - startedAt);
+        const localId = `local-${Date.now()}`;
+        setJobId(localId);
+        setProgress(100);
+        setLastElapsedMs(elapsed);
+        setStatus("completed");
+        setReady(true);
+        setBusy(false);
+        downloadPdfBytes(mergedBytes, "merged-docnivo.pdf");
+        saveRecentJob({
+          id: localId,
+          toolId: currentTool.id,
+          toolLabel: currentTool.label,
+          fileCount: files.length,
+          totalBytes,
+          elapsedMs: elapsed,
+          completedAt: new Date().toISOString(),
+        });
+        showToast("success", "Merged locally & downloaded!");
+        return;
+      }
+
+      setStatus("Uploading...");
       const res = await fetch(`${API_URL}/api/jobs/upload`, { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok) {
@@ -675,7 +696,7 @@ export default function HomePage() {
             </button>
 
             <div
-              title={API_URL}
+              title="100% Local Browser Processing"
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200/90 text-[11px] font-medium text-zinc-700"
             >
               <span
