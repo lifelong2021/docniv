@@ -221,6 +221,8 @@ export default function HomePage() {
 
   const [recentJobs, setRecentJobs] = useState<RecentJob[]>([]);
   const [mobileSideMenuOpen, setMobileSideMenuOpen] = useState(false);
+  const [mobileConvertOpen, setMobileConvertOpen] = useState(false);
+  const [mobileAllToolsOpen, setMobileAllToolsOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
   const [cmdOpen, setCmdOpen] = useState<boolean>(false);
@@ -907,16 +909,70 @@ export default function HomePage() {
                   <Link href="/jpg-to-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
                     JPG to PDF
                   </Link>
-                  <Link href="/" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-zinc-100 hover:text-zinc-950">
-                    All PDF Tools
-                  </Link>
+
+                  <div className="mt-1 rounded-xl border border-zinc-100 bg-zinc-50/70">
+                    <button
+                      type="button"
+                      onClick={() => setMobileConvertOpen((v) => !v)}
+                      className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium text-zinc-800"
+                    >
+                      <span>Convert PDF</span>
+                      <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileConvertOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {mobileConvertOpen && (
+                      <div className="flex flex-col gap-0.5 border-t border-zinc-100 px-2 py-2 text-xs text-zinc-700">
+                        {ALL_TOOLS.filter((t) => t.menu === "Convert To" || t.menu === "Convert From").map((tool) => (
+                          <button
+                            key={tool.id}
+                            type="button"
+                            onClick={() => {
+                              selectTool(tool, true);
+                              setMobileSideMenuOpen(false);
+                            }}
+                            className="rounded-lg px-2.5 py-1.5 text-left hover:bg-white hover:text-red-700"
+                          >
+                            {tool.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-1 rounded-xl border border-zinc-100 bg-zinc-50/70">
+                    <button
+                      type="button"
+                      onClick={() => setMobileAllToolsOpen((v) => !v)}
+                      className="flex w-full items-center justify-between px-3 py-2 text-left text-sm font-medium text-zinc-800"
+                    >
+                      <span>All PDF Tools</span>
+                      <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileAllToolsOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    {mobileAllToolsOpen && (
+                      <div className="max-h-60 overflow-y-auto flex flex-col gap-0.5 border-t border-zinc-100 px-2 py-2 text-xs text-zinc-700">
+                        {ALL_TOOLS.map((tool) => (
+                          <button
+                            key={tool.id}
+                            type="button"
+                            onClick={() => {
+                              selectTool(tool, true);
+                              setMobileSideMenuOpen(false);
+                            }}
+                            className="rounded-lg px-2.5 py-1.5 text-left hover:bg-white hover:text-red-700"
+                          >
+                            {tool.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => {
                       setMobileSideMenuOpen(false);
                       setHistoryOpen(true);
                     }}
-                    className="rounded-lg px-3 py-2 text-left hover:bg-zinc-100 hover:text-zinc-950"
+                    className="mt-1 rounded-lg px-3 py-2 text-left hover:bg-zinc-100 hover:text-zinc-950"
                   >
                     Recent Jobs {recentJobs.length > 0 ? `(${recentJobs.length})` : ""}
                   </button>
