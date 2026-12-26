@@ -235,7 +235,21 @@ export default function HomePage() {
 
   const [recentJobs, setRecentJobs] = useState<RecentJob[]>([]);
   const [mobileSideMenuOpen, setMobileSideMenuOpen] = useState(false);
-  const engineStatus: EngineStatus = apiOnline === false ? "offline" : apiOnline === true ? "online" : (typeof navigator !== "undefined" && !navigator.onLine ? "offline" : "online");
+  const [browserOnline, setBrowserOnline] = useState<boolean>(() =>
+    typeof navigator === "undefined" ? true : navigator.onLine
+  );
+
+  useEffect(() => {
+    const syncOnline = () => setBrowserOnline(navigator.onLine);
+    syncOnline();
+    window.addEventListener("online", syncOnline);
+    window.addEventListener("offline", syncOnline);
+    return () => {
+      window.removeEventListener("online", syncOnline);
+      window.removeEventListener("offline", syncOnline);
+    };
+  }, []);
+  const engineStatus: EngineStatus = process.env.NEXT_PUBLIC_ENGINE_STATUS === "maintenance" ? "maintenance" : (browserOnline ? "online" : "offline");
   const [contactOpen, setContactOpen] = useState(false);
   const headerHoverTimerRef = useRef<number | null>(null);
   const [mobileContactOpen, setMobileContactOpen] = useState(false);
