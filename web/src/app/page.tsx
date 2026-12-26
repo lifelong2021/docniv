@@ -6,7 +6,7 @@ import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
 import { MergePreviewRail } from "../components/MergePreviewRail";
-import { mergePdfFiles, splitPdfByRanges, removePdfPages, rotatePdfPages, reorderPdfPages, imagesToPdf, parsePageRanges, downloadPdfBytes } from "../lib/pdfClient";
+import { mergePdfFiles, splitPdfByRanges, removePdfPages, rotatePdfPages, reorderPdfPages, imagesToPdf, parsePageRanges, compressPdfStructural, downloadPdfBytes } from "../lib/pdfClient";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -393,6 +393,7 @@ export default function HomePage() {
         "extract-pages",
         "remove-pages",
         "organize-pdf",
+        "compress",
         "rotate",
         "jpg-to-pdf",
         "scan-to-pdf",
@@ -404,7 +405,10 @@ export default function HomePage() {
         let outName = `${currentTool.id}-docnivo.pdf`;
         const primaryFile = files[0];
 
-        if (currentTool.id === "merge") {
+        if (currentTool.id === "compress") {
+          outBytes = await compressPdfStructural(primaryFile);
+          outName = "compressed-docnivo.pdf";
+        } else if (currentTool.id === "merge") {
           outBytes = await mergePdfFiles(files);
           outName = "merged-docnivo.pdf";
         } else if (currentTool.id === "jpg-to-pdf" || currentTool.id === "scan-to-pdf") {

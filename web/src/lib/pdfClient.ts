@@ -113,3 +113,14 @@ export function downloadPdfBytes(bytes: Uint8Array, filename: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
+export async function compressPdfStructural(file: File): Promise<Uint8Array> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  doc.setTitle("");
+  doc.setAuthor("");
+  doc.setSubject("");
+  doc.setKeywords([]);
+  doc.setProducer("Docnivo");
+  doc.setCreator("Docnivo Client");
+  return doc.save({ useObjectStreams: true });
+}
