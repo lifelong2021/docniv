@@ -1369,7 +1369,7 @@ export default function HomePage() {
                 <span className="h-8 w-8 rounded-lg bg-red-600 text-white font-bold text-xs flex items-center justify-center">
                   DN
                 </span>
-                <span className="text-base font-semibold tracking-tight text-white">Docnivo</span>
+                <span className="text-base font-semibold tracking-tight text-white"><img src="/logo.png" alt="Docnivo" className="w-7 h-7 rounded-lg object-cover shrink-0" /><span>Docnivo</span></span>
                 <span className="ml-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono text-emerald-300">
                   v1 Studio
                 </span>
