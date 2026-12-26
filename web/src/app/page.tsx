@@ -1018,30 +1018,154 @@ export default function HomePage() {
 
                   {/* Tool-specific controls */}
                   {(activeToolId === "split" || activeToolId === "extract-pages" || activeToolId === "remove-pages") && (
-                    <input
-                      value={pageRanges}
-                      onChange={(e) => setPageRanges(e.target.value)}
-                      placeholder="Page ranges (e.g. 1-3, 5, 8-end)"
-                      className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600"
-                    />
+                    <div className="space-y-3">
+                      <input
+                        value={pageRanges}
+                        onChange={(e) => {
+                          setPageRanges(e.target.value);
+                          if (activeToolId === "remove-pages") {
+                            const nums = e.target.value
+                              .split(",")
+                              .map((s) => Number(s.trim()))
+                              .filter((n) => Number.isInteger(n) && n >= 1 && (pdfPageCount === 0 || n <= pdfPageCount));
+                            setRemovedPagesSet(new Set(nums));
+                          }
+                        }}
+                        placeholder="Page ranges (e.g. 1-3, 5, 8-end)"
+                        className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600"
+                      />
+                      {activeToolId === "remove-pages" && pdfPageCount > 0 && (
+                        <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                          <div className="flex items-center justify-between text-[11px] text-zinc-600">
+                            <span>Tap pages to remove ({removedPagesSet.size} of {pdfPageCount})</span>
+                            {removedPagesSet.size > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRemovedPagesSet(new Set());
+                                  setPageRanges("");
+                                }}
+                                className="text-red-600 font-semibold hover:underline"
+                              >
+                                Clear
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 max-h-40 overflow-y-auto">
+                            {Array.from({ length: pdfPageCount }, (_, i) => i + 1).map((p) => {
+                              const marked = removedPagesSet.has(p);
+                              return (
+                                <button
+                                  key={p}
+                                  type="button"
+                                  onClick={() => {
+                                    const next = new Set(removedPagesSet);
+                                    if (next.has(p)) next.delete(p);
+                                    else next.add(p);
+                                    setRemovedPagesSet(next);
+                                    const sorted = Array.from(next).sort((a, b) => a - b);
+                                    setPageRanges(sorted.join(", "));
+                                  }}
+                                  className={`py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                                    marked
+                                      ? "bg-red-600 text-white border-red-600"
+                                      : "bg-white text-zinc-800 border-zinc-200 hover:border-red-300"
+                                  }`}
+                                >
+                                  {p}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
 
                   {activeToolId === "compress" && (
-                    <div className="flex flex-wrap gap-2">
-                      {(["less", "recommended", "extreme"] as const).map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setCompressionLevel(preset)}
-                          className={`px-4 py-2 rounded-xl text-xs font-medium border capitalize ${
-                            compressionLevel === preset
-                              ? "bg-red-600 text-white border-red-600"
-                              : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
-                          }`}
-                        >
-                          {preset}
-                        </button>
-                      ))}
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap gap-2">
+                        {(["less", "recommended", "extreme"] as const).map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => {
+                              setCompressionLevel(preset);
+                              if (preset === "less") {
+                                setCompressMode("structural");
+                                setScanCompress(false);
+                              } else if (preset === "recommended") {
+                                setCompressMode("auto");
+                                setScanCompress(false);
+                              } else {
+                                setCompressMode("scan");
+                                setScanCompress(true);
+                              }
+                            }}
+                            className={`px-4 py-2 rounded-xl text-xs font-medium border capitalize ${
+                              compressionLevel === preset
+                                ? "bg-red-600 text-white border-red-600"
+                                : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                            <input
+                              type="number"
+                              min="10"
+                              step="1"
+                              value={targetSizeValue}
+                              onChange={(e) => setTargetSizeValue(e.target.value)}
+                              placeholder="Target size (optional)"
+                              className="w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
+                            />
+                            <select
+                              value={targetUnit}
+                              onChange={(e) => setTargetUnit(e.target.value as "KB" | "MB")}
+                              className="rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs font-medium text-zinc-800 shrink-0"
+                            >
+                              <option value="KB">KB</option>
+                              <option value="MB">MB</option>
+                            </select>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const baseFile = files[0];
+                              if (!baseFile) return;
+                              const recommendedKb = Math.max(80, Math.round((baseFile.size / 1024) * 0.45));
+                              setTargetUnit("KB");
+                              setTargetSizeValue(String(recommendedKb));
+                              setCompressionLevel("recommended");
+                              setCompressMode("auto");
+                              setScanCompress(baseFile.size > 600 * 1024);
+                            }}
+                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 shrink-0"
+                          >
+                            Recommend Auto
+                          </button>
+                        </div>
+                        <label className="inline-flex items-center gap-2 text-xs text-zinc-700 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={scanCompress}
+                            onChange={(e) => {
+                              setScanCompress(e.target.checked);
+                              setCompressMode(e.target.checked ? "scan" : "auto");
+                            }}
+                            className="rounded border-zinc-300 text-red-600 focus:ring-red-500"
+                          />
+                          <span>Scan / photo mode (re-renders pages as JPEG for heavier size reduction)</span>
+                        </label>
+                        {lastSizeSummary && (
+                          <p className="text-[11px] font-medium text-emerald-700">{lastSizeSummary}</p>
+                        )}
+                      </div>
                     </div>
                   )}
 
