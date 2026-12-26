@@ -1001,9 +1001,23 @@ export default function HomePage() {
               )}
             </button>
 
+            
+          
             <div
               title="100% Local Browser Processing"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200/90 text-[11px] font-medium text-zinc-700"
+              className="hidden md:inline-flex inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200/90 text-[11px] font-medium text-zinc-700"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  apiOnline === null ? "bg-amber-400" : apiOnline ? "bg-emerald-600" : "bg-zinc-400"
+                }`}
+              />
+              <span>{apiOnline === null ? "Syncing" : apiOnline ? "Ready" : "Offline"}</span>
+            </div></div>
+                    <div className="flex md:hidden items-center gap-1.5 shrink-0">
+              <div
+              title="100% Local Browser Processing"
+              className="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-50 border border-zinc-200/90 text-[11px] font-medium text-zinc-700"
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
@@ -1012,8 +1026,7 @@ export default function HomePage() {
               />
               <span>{apiOnline === null ? "Syncing" : apiOnline ? "Ready" : "Offline"}</span>
             </div>
-          </div>
-                    <button
+              <button
               type="button"
               onClick={() => setMobileSideMenuOpen(true)}
               aria-label="Open mobile menu"
@@ -1021,6 +1034,7 @@ export default function HomePage() {
             >
               <Menu className="h-5 w-5" />
             </button>
+            </div>
 </div>
       </header>
       {mobileSideMenuOpen && (
