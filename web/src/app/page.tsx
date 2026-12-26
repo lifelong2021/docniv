@@ -6,7 +6,7 @@ import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
 import { MergePreviewRail } from "../components/MergePreviewRail";
-import { mergePdfFiles, splitPdfByRanges, removePdfPages, rotatePdfPages, reorderPdfPages, imagesToPdf, parsePageRanges, compressPdfStructural, downloadPdfBytes } from "../lib/pdfClient";
+import { mergePdfFiles, splitPdfByRanges, removePdfPages, rotatePdfPages, reorderPdfPages, imagesToPdf, parsePageRanges, compressPdfStructural, compressPdfRasterized, downloadPdfBytes } from "../lib/pdfClient";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -148,6 +148,17 @@ function formatBytes(bytes: number) {
 
 export default function HomePage() {
   const [activeToolId, setActiveToolId] = useState<ToolId>("merge");
+  const [scanCompress, setScanCompress] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const toolParam = params.get("tool");
+    if (!toolParam) return;
+    const validIds = new Set<ToolId>(ALL_TOOLS.map((t) => t.id));
+    if (validIds.has(toolParam as ToolId)) {
+      setActiveToolId(toolParam as ToolId);
+    }
+  }, []);
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<MenuKey | "All">("All");
   const [quickFilter, setQuickFilter] = useState<string>("");
@@ -410,7 +421,7 @@ export default function HomePage() {
         const primaryFile = files[0];
 
         if (currentTool.id === "compress") {
-          outBytes = await compressPdfStructural(primaryFile);
+          outBytes = scanCompress ? await compressPdfRasterized(primaryFile, { scale: 1.25, quality: 0.6 }) : await compressPdfStructural(primaryFile);
           outName = "compressed-docnivo.pdf";
         } else if (currentTool.id === "merge") {
           outBytes = await mergePdfFiles(files);
