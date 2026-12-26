@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command } from "lucide-react";
+import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command , Menu } from "lucide-react";
 import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
@@ -220,6 +220,7 @@ export default function HomePage() {
   const [lastElapsedMs, setLastElapsedMs] = useState<number | null>(null);
 
   const [recentJobs, setRecentJobs] = useState<RecentJob[]>([]);
+  const [mobileSideMenuOpen, setMobileSideMenuOpen] = useState(false);
   const [contactMenuOpen, setContactMenuOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
@@ -904,8 +905,118 @@ export default function HomePage() {
                   </div>
                 )}
               </div>
-        </div>
+                    <button
+              type="button"
+              onClick={() => setMobileSideMenuOpen(true)}
+              aria-label="Open mobile menu"
+              className="md:hidden inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white p-2 text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 transition"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+</div>
       </header>
+      {mobileSideMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+            onClick={() => setMobileSideMenuOpen(false)}
+          />
+          <aside className="fixed right-0 top-0 bottom-0 flex w-72 max-w-[85vw] flex-col bg-white shadow-2xl">
+            <div className="flex h-16 items-center justify-between border-b border-zinc-200 px-4">
+              <div className="flex items-center gap-2">
+                <img src="/logo.png" alt="Docnivo" className="h-7 w-7 rounded-md object-contain" />
+                <span className="text-base font-bold tracking-tight text-zinc-950">Docnivo</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileSideMenuOpen(false)}
+                aria-label="Close mobile menu"
+                className="rounded-lg p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <nav className="flex-1 overflow-y-auto p-4 space-y-5">
+              <div>
+                <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  PDF Tools
+                </div>
+                <div className="mt-2 flex flex-col gap-1 text-sm font-medium text-zinc-700">
+                  <Link href="/merge-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
+                    Merge PDF
+                  </Link>
+                  <Link href="/split-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
+                    Split PDF
+                  </Link>
+                  <Link href="/compress-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
+                    Compress PDF
+                  </Link>
+                  <Link href="/jpg-to-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-red-50 hover:text-red-700">
+                    JPG to PDF
+                  </Link>
+                  <Link href="/" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-zinc-100 hover:text-zinc-950">
+                    All PDF Tools
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSideMenuOpen(false);
+                      setHistoryOpen(true);
+                    }}
+                    className="rounded-lg px-3 py-2 text-left hover:bg-zinc-100 hover:text-zinc-950"
+                  >
+                    Recent Jobs {recentJobs.length > 0 ? `(${recentJobs.length})` : ""}
+                  </button>
+                </div>
+              </div>
+
+              <div className="border-t border-zinc-100 pt-4">
+                <div className="px-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  Contact Us
+                </div>
+                <div className="mt-2 rounded-xl border border-zinc-100 bg-zinc-50 px-3 py-2.5">
+                  <div className="text-[11px] font-medium text-zinc-500">Support Email</div>
+                  <div className="mt-1 flex items-center justify-between gap-2">
+                    <a
+                      href="mailto:docniv.app@gmail.com"
+                      className="truncate text-xs font-semibold text-red-600 hover:underline"
+                    >
+                      docniv.app@gmail.com
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText("docniv.app@gmail.com");
+                        setCopiedEmail(true);
+                        setTimeout(() => setCopiedEmail(false), 1800);
+                      }}
+                      className="shrink-0 rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-700 hover:bg-zinc-100"
+                    >
+                      {copiedEmail ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                </div>
+                <div className="mt-2 flex flex-col gap-1 text-sm font-medium text-zinc-700">
+                  <Link href="/about" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-zinc-100 hover:text-zinc-950">
+                    About Us
+                  </Link>
+                  <Link href="/privacy-policy" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-zinc-100 hover:text-zinc-950">
+                    Privacy Policy
+                  </Link>
+                  <Link href="/terms" onClick={() => setMobileSideMenuOpen(false)} className="rounded-lg px-3 py-2 hover:bg-zinc-100 hover:text-zinc-950">
+                    Terms &amp; Conditions
+                  </Link>
+                </div>
+              </div>
+            </nav>
+
+            <div className="border-t border-zinc-100 px-4 py-3 text-[11px] text-zinc-500">
+              Docnivo · Surat, Gujarat, India
+            </div>
+          </aside>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="dn-hero-glow max-w-7xl mx-auto px-5 py-16 space-y-16">
