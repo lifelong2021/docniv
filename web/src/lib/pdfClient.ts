@@ -115,7 +115,7 @@ export function downloadPdfBytes(bytes: Uint8Array, filename: string) {
 }
 export async function compressPdfStructural(file: File): Promise<Uint8Array> {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const doc = await PDFDocument.load(bytes, { updateMetadata: false });
+  const doc = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
   doc.setTitle("");
   doc.setAuthor("");
   doc.setSubject("");

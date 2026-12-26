@@ -527,8 +527,22 @@ export default function HomePage() {
           showToast("error", msg);
         }
       }, 1200);
-    } catch {
-      const msg = `Backend unreachable at ${API_URL}. Run uvicorn on Cloud + Edge.`;
+    } catch (err) {
+      const isClientTool = [
+        "merge",
+        "split",
+        "extract-pages",
+        "remove-pages",
+        "organize-pdf",
+        "rotate",
+        "compress",
+        "jpg-to-pdf",
+        "scan-to-pdf",
+      ].includes(currentTool.id);
+      const detail = err instanceof Error ? err.message : String(err);
+      const msg = isClientTool
+        ? `Local PDF processing failed: ${detail}`
+        : `Backend unreachable at ${API_URL}. Run uvicorn on Cloud + Edge.`;
       setError(msg);
       setStatus("");
       setProgress(0);
