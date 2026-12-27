@@ -543,7 +543,7 @@ export default function HomePage() {
               res.originalBytes > 0
                 ? Math.max(0, Math.round(((res.originalBytes - res.outputBytes) / res.originalBytes) * 100))
                 : 0;
-            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller Ãƒâ€šÃ‚Â· ${res.modeUsed}${res.note ? ` Ãƒâ€šÃ‚Â· ${res.note}` : ""})`);
+            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${res.modeUsed}${res.note ? ` ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${res.note}` : ""})`);
           }
           outName = "compressed-docnivo.pdf";
         } else if (currentTool.id === "merge") {
@@ -648,22 +648,32 @@ export default function HomePage() {
             });
             showToast("success", `${currentTool.label} completed in ${(elapsed / 1000).toFixed(1)}s`);
             try {
-              const dlRes = await fetch(`${API_URL}/api/jobs/${data.job_id}/download`);
-              if (dlRes.ok) {
-                const blob = await dlRes.blob();
-                const disp = dlRes.headers.get("Content-Disposition") || "";
-                const match = disp.match(/filename="?([^"]+)"?/i);
-                const filename = match ? match[1] : `docnivo-${currentTool.id}.pdf`;
-                const blobUrl = URL.createObjectURL(blob);
-                const a = document.createElement("a");
-                a.href = blobUrl;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-              }
-            } catch {}
+              const dlUrl = `${API_URL}/api/jobs/${data.job_id}/download`;
+              const dlRes = await fetch(dlUrl);
+              if (!dlRes.ok) throw new Error(`HTTP ${dlRes.status}`);
+              const blob = await dlRes.blob();
+              const disp = dlRes.headers.get("Content-Disposition") || "";
+              const match = disp.match(/filename="?([^"]+)"?/i);
+              const extMap: Record<string, string> = {
+                "pdf-to-word": ".docx",
+                "pdf-to-excel": ".xlsx",
+                "pdf-to-ppt": ".pptx",
+                "pdf-to-jpg": ".zip",
+                "split": ".zip",
+              };
+              const filename = match ? match[1] : `docnivo-${currentTool.id}${extMap[currentTool.id] || ".pdf"}`;
+              const blobUrl = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.href = blobUrl;
+              a.download = filename;
+              a.style.display = "none";
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+            } catch {
+              window.location.assign(`${API_URL}/api/jobs/${data.job_id}/download`);
+            }
           } else if (j.status === "failed") {
             clearInterval(poll);
             const msg = j.error || "Job failed on server.";
@@ -1023,7 +1033,7 @@ export default function HomePage() {
                   </Link>
                   <Link href="/terms" onClick={() => setContactOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
                     <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
-                    <div className="text-[11px] text-zinc-500">Usage terms Ãƒâ€šÃ‚Â· Surat, Gujarat</div>
+                    <div className="text-[11px] text-zinc-500">Usage terms ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Surat, Gujarat</div>
                   </Link>
                 </div>
               )}
@@ -1274,7 +1284,7 @@ export default function HomePage() {
                     </Link>
                     <Link href="/terms" onClick={() => setMobileSideMenuOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
                       <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
-                      <div className="text-[11px] text-zinc-500">Usage terms Ãƒâ€šÃ‚Â· Surat, Gujarat</div>
+                      <div className="text-[11px] text-zinc-500">Usage terms ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Surat, Gujarat</div>
                     </Link>
                   </div>
                 )}
@@ -1282,7 +1292,7 @@ export default function HomePage() {
             </nav>
 
             <div className="border-t border-zinc-200 px-4 py-3 text-[11px] text-zinc-500">
-              Docnivo Ãƒâ€šÃ‚Â· Surat, Gujarat, India
+              Docnivo ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Surat, Gujarat, India
             </div>
           </aside>
         </div>
@@ -1297,7 +1307,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200 text-[11px] font-medium text-zinc-600 shadow-2xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 <span>100% Local Processing</span>
-                <span className="text-zinc-300">Ãƒâ€šÃ‚Â·</span>
+                <span className="text-zinc-300">ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â·</span>
                 <span className="text-red-600 font-semibold">{currentTool.label}</span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950 flex items-center justify-center gap-3">
@@ -1392,8 +1402,8 @@ export default function HomePage() {
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between text-xs text-zinc-500">
                         <span>
-                          {files.length} file{files.length > 1 ? "s" : ""} Ãƒâ€šÃ‚Â· {formatBytes(totalBytes)}
-                          {currentTool.multiple && files.length > 1 ? " Ãƒâ€šÃ‚Â· Drag cards to reorder" : ""}
+                          {files.length} file{files.length > 1 ? "s" : ""} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {formatBytes(totalBytes)}
+                          {currentTool.multiple && files.length > 1 ? " ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· Drag cards to reorder" : ""}
                         </span>
                         <button
                           type="button"
@@ -1444,7 +1454,7 @@ export default function HomePage() {
                                   <span>{formatBytes(f.size)}</span>
                                   {pCount !== undefined && (
                                     <>
-                                      <span>Ãƒâ€šÃ‚Â·</span>
+                                      <span>ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â·</span>
                                       <span className="text-zinc-700 font-medium">
                                         {pCount} {pCount === 1 ? "page" : "pages"}
                                       </span>
@@ -1679,7 +1689,7 @@ export default function HomePage() {
                           </div>
                           <div className="text-[11px] text-emerald-800">
                             {files.length} input file{files.length > 1 ? "s" : ""} ({formatBytes(totalBytes)})
-                            {lastElapsedMs !== null ? ` Ãƒâ€šÃ‚Â· ${(lastElapsedMs / 1000).toFixed(1)}s` : ""}
+                            {lastElapsedMs !== null ? ` ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${(lastElapsedMs / 1000).toFixed(1)}s` : ""}
                           </div>
                         </div>
                       </div>
@@ -1834,7 +1844,7 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="text-sm text-zinc-500 max-w-md">
-              Visual page inspection, deterministic compression, and instant local job historyÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Âwithout leaving your flow.
+              Visual page inspection, deterministic compression, and instant local job historyÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Âwithout leaving your flow.
             </p>
           </div>
 
@@ -1950,10 +1960,10 @@ export default function HomePage() {
                 </div>
                 <div className="space-y-1 text-[10px] text-zinc-300">
                   <div className="text-zinc-500">$ pdf-lib + pdfjs-dist + fflate (In-Browser)</div>
-                  <div>200 OK Ãƒâ€šÃ‚Â· 142ms Ãƒâ€šÃ‚Â· SHA256 verified</div>
+                  <div>200 OK ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· 142ms ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· SHA256 verified</div>
                 </div>
                 <div className="text-[10px] text-zinc-400 group-hover:text-white transition-colors">
-                  Open recent runs drawer ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢
+                  Open recent runs drawer ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢
                 </div>
               </div>
               <div className="relative pt-6 flex items-end justify-between gap-4">
@@ -2008,7 +2018,7 @@ export default function HomePage() {
               Engineered for verifiable document pipelines
             </h2>
             <p className="text-xs text-zinc-400">
-              No mandatory cloud lock-inÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Âbuilt for instant browser previews and scalable processing.
+              No mandatory cloud lock-inÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Âbuilt for instant browser previews and scalable processing.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-zinc-700">
@@ -2095,9 +2105,9 @@ export default function HomePage() {
           <div className="pt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
             <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3.5 py-1.5 text-zinc-300">
               <Globe className="w-3.5 h-3.5 text-zinc-400" />
-              <span>English Ãƒâ€šÃ‚Â· EN</span>
+              <span>English ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· EN</span>
             </div>
-            <div>Ãƒâ€šÃ‚Â© 2026 Docnivo Ãƒâ€šÃ‚Â· PDF work, made simple</div>
+            <div>ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Docnivo ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· PDF work, made simple</div>
           </div>
         </div>
       
@@ -2139,7 +2149,7 @@ export default function HomePage() {
                       <span className="text-[10px] text-zinc-400">{j.completedAt}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Ãƒâ€šÃ‚Â· {formatBytes(j.totalBytes)} Ãƒâ€šÃ‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
+                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {formatBytes(j.totalBytes)} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
                     </div>
                     <a
                       href={`${API_URL}/api/jobs/${j.id}/download`}
@@ -2287,7 +2297,7 @@ export default function HomePage() {
                       <span className="text-[10px] text-zinc-400">{j.completedAt}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Ãƒâ€šÃ‚Â· {formatBytes(j.totalBytes)} Ãƒâ€šÃ‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
+                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {formatBytes(j.totalBytes)} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
                     </div>
                     <a
                       href={`${API_URL}/api/jobs/${j.id}/download`}
