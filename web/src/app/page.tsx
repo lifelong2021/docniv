@@ -554,7 +554,7 @@ export default function HomePage() {
               res.originalBytes > 0
                 ? Math.max(0, Math.round(((res.originalBytes - res.outputBytes) / res.originalBytes) * 100))
                 : 0;
-            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller Â· ${res.modeUsed}${res.note ? ` Â· ${res.note}` : ""})`);
+            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller · ${res.modeUsed}${res.note ? ` · ${res.note}` : ""})`);
           }
           outName = "compressed-docnivo.pdf";
         } else if (currentTool.id === "merge") {
@@ -1019,7 +1019,7 @@ export default function HomePage() {
                   </Link>
                   <Link href="/terms" onClick={() => setContactOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
                     <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
-                    <div className="text-[11px] text-zinc-500">Usage terms Â· Surat, Gujarat</div>
+                    <div className="text-[11px] text-zinc-500">Usage terms · Surat, Gujarat</div>
                   </Link>
                 </div>
               )}
@@ -1270,7 +1270,7 @@ export default function HomePage() {
                     </Link>
                     <Link href="/terms" onClick={() => setMobileSideMenuOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
                       <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
-                      <div className="text-[11px] text-zinc-500">Usage terms Â· Surat, Gujarat</div>
+                      <div className="text-[11px] text-zinc-500">Usage terms · Surat, Gujarat</div>
                     </Link>
                   </div>
                 )}
@@ -1278,7 +1278,7 @@ export default function HomePage() {
             </nav>
 
             <div className="border-t border-zinc-200 px-4 py-3 text-[11px] text-zinc-500">
-              Docnivo Â· Surat, Gujarat, India
+              Docnivo · Surat, Gujarat, India
             </div>
           </aside>
         </div>
@@ -1287,32 +1287,812 @@ export default function HomePage() {
       {/* Main Content */}
       <main className="dn-hero-glow max-w-7xl mx-auto px-5 py-16 space-y-16">
         {/* Hero with subtle dot-grid backdrop */}
-      </main>
-      <footer className="bg-zinc-950 text-zinc-200 border-t border-zinc-800/90">
-      <div className="mx-auto mt-8 w-full max-w-6xl px-4 pt-6 sm:px-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-white">
-              Engineered for verifiable document pipelines
-            </p>
-            <p className="mt-0.5 text-xs text-zinc-400">
-              No mandatory cloud lock-in — built for instant browser previews and scalable processing.
+        <section ref={workspaceRef} className="dn-fade-up relative rounded-3xl dn-dot-grid py-10 px-4 sm:px-8 border border-zinc-200/60">
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <div className="space-y-2.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200 text-[11px] font-medium text-zinc-600 shadow-2xs">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span>100% Local Processing</span>
+                <span className="text-zinc-300">·</span>
+                <span className="text-red-600 font-semibold">{currentTool.label}</span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950 flex items-center justify-center gap-3">
+                <span className={`h-11 w-11 sm:h-12 sm:w-12 rounded-2xl border flex items-center justify-center shadow-2xs ${MENU_BADGE_MAP[currentTool.menu]}`}>
+                  <CurrentIcon className="w-6 h-6" />
+                </span>
+                <span>{currentTool.label}</span>
+              </h1>
+              <p className="text-sm sm:text-base text-zinc-600 max-w-xl mx-auto">
+                {currentTool.summary}
+              </p>
+              {currentTool.id === "compress" && (
+                <div className="dn-compress-presets flex flex-wrap items-center gap-1.5 rounded-2xl border border-zinc-200/80 bg-zinc-50/80 p-2.5">
+                  <span className="px-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                    Portal Presets
+                  </span>
+                  {COMPRESS_PRESETS.map((preset) => (
+                    <button
+                      key={preset.slug}
+                      type="button"
+                      onClick={() => {
+                        applyCompressPreset(preset.kb, preset.slug);
+                      }}
+                      className="rounded-lg border border-zinc-200 bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:border-red-300 hover:bg-red-50 hover:text-red-700 transition"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className={`grid grid-cols-1 ${!isAiTool && showPreview && files.length > 0 ? "lg:grid-cols-12 gap-5 items-start" : ""}`}>
+          <div className={`${!isAiTool && showPreview && files.length > 0 ? "lg:col-span-7" : ""} rounded-3xl bg-white border border-zinc-200/90 shadow-[0_20px_55px_-28px_rgba(9,9,11,0.22)] p-6 sm:p-7 text-left space-y-5`}>
+              {isAiTool ? (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {(["summarize", "translate", "pdf-to-markdown"] as AiMode[]).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setAiMode(m)}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-medium border ${
+                          aiMode === m
+                            ? "bg-red-600 text-white border-red-600"
+                            : "bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50"
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
+                  <AiConsentPanel mode={aiMode} apiBaseUrl={API_URL} />
+                </div>
+              ) : (
+                <>
+                  <label
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragActive(true);
+                    }}
+                    onDragLeave={() => setDragActive(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragActive(false);
+                      acceptFiles(Array.from(e.dataTransfer.files || []));
+                    }}
+                    className={`block rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition ${
+                      dragActive
+                        ? "border-red-600 bg-red-50/40"
+                        : "border-zinc-300 hover:border-red-500 bg-zinc-50/60"
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2 justify-center px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold shadow-sm transition">
+                      <Upload className="w-4 h-4" />
+                      <span>Choose file{currentTool.multiple ? "s" : ""}</span>
+                    </span>
+                    <span className="block text-xs text-zinc-500 mt-3">
+                      or drag and drop PDF/document files here
+                    </span>
+                    <input
+                      type="file"
+                      accept={currentTool.accept}
+                      multiple={Boolean(currentTool.multiple)}
+                      className="hidden"
+                      onChange={(e) => acceptFiles(Array.from(e.target.files || []))}
+                    />
+                  </label>
+
+                  {/* #2 Visual Drag-to-Reorder File Cards */}
+                  {files.length > 0 && (
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between text-xs text-zinc-500">
+                        <span>
+                          {files.length} file{files.length > 1 ? "s" : ""} · {formatBytes(totalBytes)}
+                          {currentTool.multiple && files.length > 1 ? " · Drag cards to reorder" : ""}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFiles([]);
+                            setReady(false);
+    setLastLocalOutput(null);
+                            setStatus("");
+                            setProgress(0);
+                          }}
+                          className="underline hover:text-red-600"
+                        >
+                          Clear all
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {files.map((f, i) => {
+                          const pCount = filePageCounts[`${f.name}-${f.size}`];
+                          return (
+                            <div
+                              key={`${f.name}-${f.size}-${i}`}
+                              draggable={Boolean(currentTool.multiple && files.length > 1)}
+                              onDragStart={() => setDragIdx(i)}
+                              onDragOver={(e) => e.preventDefault()}
+                              onDrop={() => {
+                                if (dragIdx !== null) reorderByDrag(dragIdx, i);
+                                setDragIdx(null);
+                              }}
+                              onDragEnd={() => setDragIdx(null)}
+                              className={`group flex items-center gap-3 p-3 rounded-xl border bg-zinc-50/70 transition ${
+                                dragIdx === i
+                                  ? "border-red-500 opacity-60 scale-[0.98]"
+                                  : "border-zinc-200 hover:border-zinc-300 hover:bg-white"
+                              }`}
+                            >
+                              {currentTool.multiple && files.length > 1 && (
+                                <GripVertical className="w-4 h-4 text-zinc-400 cursor-grab shrink-0" />
+                              )}
+                              <div className="h-9 w-9 shrink-0 rounded-lg bg-red-50 border border-red-200/80 text-red-600 flex items-center justify-center">
+                                <FileText className="w-4 h-4" />
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-semibold text-zinc-900 truncate">
+                                  {i + 1}. {f.name}
+                                </div>
+                                <div className="text-[11px] text-zinc-500 flex items-center gap-1.5 mt-0.5">
+                                  <span>{formatBytes(f.size)}</span>
+                                  {pCount !== undefined && (
+                                    <>
+                                      <span>·</span>
+                                      <span className="text-zinc-700 font-medium">
+                                        {pCount} {pCount === 1 ? "page" : "pages"}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                aria-label={`Remove ${f.name}`}
+                                onClick={() => removeFile(i)}
+                                className="p-1.5 rounded-lg text-zinc-400 hover:text-red-600 hover:bg-red-50 transition"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Tool-specific controls */}
+                  {(activeToolId === "split" || activeToolId === "extract-pages" || activeToolId === "remove-pages") && (
+                    <div className="space-y-3">
+                      <input
+                        value={pageRanges}
+                        onChange={(e) => {
+                          setPageRanges(e.target.value);
+                          if (activeToolId === "remove-pages") {
+                            const nums = e.target.value
+                              .split(",")
+                              .map((s) => Number(s.trim()))
+                              .filter((n) => Number.isInteger(n) && n >= 1 && (pdfPageCount === 0 || n <= pdfPageCount));
+                            setRemovedPagesSet(new Set(nums));
+                          }
+                        }}
+                        placeholder="Page ranges (e.g. 1-3, 5, 8-end)"
+                        className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600"
+                      />
+                      {activeToolId === "remove-pages" && pdfPageCount > 0 && (
+                        <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                          <div className="flex items-center justify-between text-[11px] text-zinc-600">
+                            <span>Tap pages to remove ({removedPagesSet.size} of {pdfPageCount})</span>
+                            {removedPagesSet.size > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRemovedPagesSet(new Set());
+                                  setPageRanges("");
+                                }}
+                                className="text-red-600 font-semibold hover:underline"
+                              >
+                                Clear
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5 max-h-40 overflow-y-auto">
+                            {Array.from({ length: pdfPageCount }, (_, i) => i + 1).map((p) => {
+                              const marked = removedPagesSet.has(p);
+                              return (
+                                <button
+                                  key={p}
+                                  type="button"
+                                  onClick={() => {
+                                    const next = new Set(removedPagesSet);
+                                    if (next.has(p)) next.delete(p);
+                                    else next.add(p);
+                                    setRemovedPagesSet(next);
+                                    const sorted = Array.from(next).sort((a, b) => a - b);
+                                    setPageRanges(sorted.join(", "));
+                                  }}
+                                  className={`py-2 rounded-lg text-xs font-semibold border transition-colors ${
+                                    marked
+                                      ? "bg-red-600 text-white border-red-600"
+                                      : "bg-white text-zinc-800 border-zinc-200 hover:border-red-300"
+                                  }`}
+                                >
+                                  {p}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {activeToolId === "compress" && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap gap-2">
+                        {(["less", "recommended", "extreme"] as const).map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => {
+                              setCompressionLevel(preset);
+                              if (preset === "less") {
+                                setCompressMode("structural");
+                                setScanCompress(false);
+                              } else if (preset === "recommended") {
+                                setCompressMode("auto");
+                                setScanCompress(false);
+                              } else {
+                                setCompressMode("scan");
+                                setScanCompress(true);
+                              }
+                            }}
+                            className={`px-4 py-2 rounded-xl text-xs font-medium border capitalize ${
+                              compressionLevel === preset
+                                ? "bg-red-600 text-white border-red-600"
+                                : "bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                            }`}
+                          >
+                            {preset}
+                          </button>
+                        ))}
+                      </div>
+                      <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                            <input
+                              type="number"
+                              min="10"
+                              step="1"
+                              value={targetSizeValue}
+                              onChange={(e) => setTargetSizeValue(e.target.value)}
+                              placeholder="Target size (optional)"
+                              className="w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900"
+                            />
+                            <select
+                              value={targetUnit}
+                              onChange={(e) => setTargetUnit(e.target.value as "KB" | "MB")}
+                              className="rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-xs font-medium text-zinc-800 shrink-0"
+                            >
+                              <option value="KB">KB</option>
+                              <option value="MB">MB</option>
+                            </select>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const baseFile = files[0];
+                              if (!baseFile) return;
+                              const recommendedKb = Math.max(80, Math.round((baseFile.size / 1024) * 0.45));
+                              setTargetUnit("KB");
+                              setTargetSizeValue(String(recommendedKb));
+                              setCompressionLevel("recommended");
+                              setCompressMode("auto");
+                              setScanCompress(baseFile.size > 600 * 1024);
+                            }}
+                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 shrink-0"
+                          >
+                            Recommend Auto
+                          </button>
+                        </div>
+                        <label className="inline-flex items-center gap-2 text-xs text-zinc-700 cursor-pointer select-none">
+                          <input
+                            type="checkbox"
+                            checked={scanCompress}
+                            onChange={(e) => {
+                              setScanCompress(e.target.checked);
+                              setCompressMode(e.target.checked ? "scan" : "auto");
+                            }}
+                            className="rounded border-zinc-300 text-red-600 focus:ring-red-500"
+                          />
+                          <span>Scan / photo mode (re-renders pages as JPEG for heavier size reduction)</span>
+                        </label>
+                        {lastSizeSummary && (
+                          <p className="text-[11px] font-medium text-emerald-700">{lastSizeSummary}</p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {activeToolId === "watermark" && (
+                    <input
+                      value={watermarkText}
+                      onChange={(e) => setWatermarkText(e.target.value)}
+                      placeholder="Watermark text (live preview)"
+                      className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600"
+                    />
+                  )}
+
+                  {activeToolId === "page-numbers" && (
+                    <label className="inline-flex items-center gap-2 text-sm text-zinc-700">
+                      <input
+                        type="checkbox"
+                        checked={showPageNumbers}
+                        onChange={(e) => setShowPageNumbers(e.target.checked)}
+                      />
+                      Show footer page numbers in live preview
+                    </label>
+                  )}
+
+                  {(activeToolId === "protect-pdf" || activeToolId === "unlock-pdf") && (
+                    <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={activeToolId === "protect-pdf" ? "Set PDF password" : "Enter PDF password"}
+                      className="w-full rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-red-600"
+                    />
+                  )}
+
+                  {/* #3 Progress Bar */}
+                  {progress > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between text-[11px] font-medium text-zinc-500">
+                        <span className="capitalize">{status || "Working"}</span>
+                        <span>{progress}%</span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-zinc-100 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            ready ? "bg-emerald-600" : "bg-red-600"
+                          }`}
+                          style={{ width: `${progress}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* #3 Completion Metrics Strip */}
+                  {ready && jobId && (
+                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200/80 p-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                        <div>
+                          <div className="text-xs font-semibold text-emerald-950">
+                            Ready to download
+                          </div>
+                          <div className="text-[11px] text-emerald-800">
+                            {files.length} input file{files.length > 1 ? "s" : ""} ({formatBytes(totalBytes)})
+                            {lastElapsedMs !== null ? ` · ${(lastElapsedMs / 1000).toFixed(1)}s` : ""}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (lastLocalOutput) {
+                            downloadPdfBytes(lastLocalOutput.bytes, lastLocalOutput.filename);
+                          } else if (jobId) {
+                            window.open(`${API_URL}/api/jobs/${jobId}/download`, "_blank", "noopener,noreferrer");
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-900 underline underline-offset-4 hover:text-emerald-700 transition cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5 shrink-0" />
+                        <span>If not auto-downloaded, click here to redownload</span>
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={runJob}
+                      className="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-semibold shadow-sm transition"
+                    >
+                      {busy ? "Processing..." : `Run ${currentTool.label}`}
+                    </button>
+                    {primaryPdf && (
+                      <button
+                        type="button"
+                        onClick={() => setShowPreview((v) => !v)}
+                        className="px-4 py-3 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-sm font-medium transition"
+                      >
+                        {showPreview ? "Hide Preview" : "Show Preview"}
+                      </button>
+                    )}
+                  </div>
+
+                  {error && <p className="text-sm text-red-600 font-medium">{error}</p>}
+                </>
+              )}
+            </div>
+
+            {!isAiTool && showPreview && files.length > 0 && (
+              <div className="lg:col-span-5">
+                <MergePreviewRail
+                  files={files}
+                  activeFileIndex={activeFileIndex}
+                  onSelectFile={setActiveFileIndex}
+                  onRemoveFile={(idx) => {
+                    removeFile(idx);
+                    setActiveFileIndex((prev) => Math.max(0, prev >= idx ? prev - 1 : prev));
+                  }}
+                  watermarkText={activeToolId === "watermark" ? watermarkText : ""}
+                  showPageNumbers={activeToolId === "page-numbers" ? showPageNumbers : false}
+                  onPagesChange={setPagePlan}
+                />
+              </div>
+            )}
+          </div>
+          </div>
+        </section>
+
+        {activeToolId === "edit-pdf" && (
+          <section className="rounded-3xl bg-white border border-zinc-200 p-6 space-y-3 shadow-xs">
+            <h2 className="text-base font-semibold text-zinc-950">Annotation &amp; Action Stack</h2>
+            <PdfEditorCanvas />
+          </section>
+        )}
+
+        {/* Scannable Tool Cards with Lucide Icons */}
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-xl font-bold tracking-tight text-zinc-950">All PDF &amp; AI Tools</h2>
+              <p className="text-xs text-zinc-500">33 tools in one clean local workspace.</p>
+            </div>
+            <input
+              value={quickFilter}
+              onChange={(e) => setQuickFilter(e.target.value)}
+              placeholder="Filter tools..."
+              className="w-full sm:w-64 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-xs outline-none focus:border-red-600"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {(["All", ...MENUS.map((m) => m.key)] as const).map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategoryFilter(cat)}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition ${
+                  categoryFilter === cat
+                    ? "bg-red-600 text-white border-red-600"
+                    : "bg-white text-zinc-600 border-zinc-200 hover:text-zinc-950"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {gridTools.map((tool) => {
+              const Icon = tool.icon;
+              const active = tool.id === activeToolId;
+              return (
+                <button
+                  key={tool.id}
+                  type="button"
+                  onClick={() => selectTool(tool, true)}
+                  className={`group text-left rounded-2xl border p-5 transition flex flex-col gap-3 ${
+                    active
+                      ? "bg-white border-red-600 ring-2 ring-red-600/15 shadow-sm"
+                      : "bg-white border-zinc-200/90 hover:border-red-500/60 hover:-translate-y-0.5 hover:shadow-md"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className={`h-10 w-10 rounded-xl border flex items-center justify-center ${MENU_BADGE_MAP[tool.menu]}`}>
+                      <Icon className="w-5 h-5" />
+                    </span>
+                    {tool.popular && (
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+                        Popular
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <div className="text-sm font-semibold text-zinc-950 group-hover:text-red-600 transition-colors">
+                      {tool.label}
+                    </div>
+                    <p className="text-xs text-zinc-500 mt-1 line-clamp-2">{tool.summary}</p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Original 3-Card Bento Showcase */}
+        <section className="pt-6 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-red-600">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Docnivo Architecture</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-950">
+                Built like a studio, not a file dump
+              </h2>
+            </div>
+            <p className="text-sm text-zinc-500 max-w-md">
+              Visual page inspection, deterministic compression, and instant local job history—without leaving your flow.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-emerald-400">
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveToolId("merge");
+                setOpenMenu(null);
+                workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="group relative text-left rounded-3xl bg-zinc-950 text-white p-6 overflow-hidden border border-zinc-800 hover:border-red-500/60 transition-all duration-300 flex flex-col justify-between min-h-[330px]"
+            >
+              <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-red-600/20 blur-2xl transition-opacity group-hover:opacity-100 opacity-70" />
+              <div className="relative h-40 rounded-2xl bg-zinc-900/90 border border-white/10 p-4 flex items-center justify-center overflow-hidden">
+                <div className="dn-sheet-float w-28 h-32 rounded-xl bg-white text-zinc-900 shadow-xl p-3 flex flex-col justify-between border border-zinc-200">
+                  <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400">
+                    <span>PDF 01</span>
+                    <span className="text-red-600 font-semibold">4p</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="h-1.5 w-full rounded bg-zinc-200" />
+                    <div className="h-1.5 w-4/5 rounded bg-zinc-200" />
+                    <div className="h-1.5 w-3/5 rounded bg-red-100" />
+                  </div>
+                </div>
+                <div className="w-28 h-32 rounded-xl bg-zinc-800/95 border border-white/15 -ml-10 mt-5 shadow-lg p-3 flex flex-col justify-between transition-transform duration-300 group-hover:translate-x-2 group-hover:-translate-y-1">
+                  <div className="flex items-center justify-between text-[9px] font-mono text-zinc-400">
+                    <span>PDF 02</span>
+                    <span className="text-emerald-400">+MERGE</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="h-1.5 w-5/6 rounded bg-zinc-700" />
+                    <div className="h-1.5 w-2/3 rounded bg-zinc-700" />
+                  </div>
+                </div>
+              </div>
+              <div className="relative pt-6 flex items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
+                    <Layers className="w-3.5 h-3.5 text-red-400" />
+                    <span>Visual Assembly</span>
+                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight">Reorder &amp; stitch sheets</h3>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Preview thumbnails in the rail, drop extra PDFs, and export a clean single deck.
+                  </p>
+                </div>
+                <span className="h-9 w-9 shrink-0 rounded-full bg-white/10 group-hover:bg-red-600 flex items-center justify-center transition-colors">
+                  <ArrowUpRight className="w-4 h-4 text-white" />
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveToolId("compress");
+                setOpenMenu(null);
+                workspaceRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="group relative text-left rounded-3xl bg-gradient-to-b from-[#faf6f2] to-white text-zinc-900 p-6 overflow-hidden border border-zinc-200/90 hover:border-zinc-300 shadow-xs transition-all duration-300 flex flex-col justify-between min-h-[330px]"
+            >
+              <div className="relative h-40 rounded-2xl bg-white border border-zinc-200/80 p-4 flex flex-col justify-between shadow-2xs">
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className="text-zinc-500">Target Footprint</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">-64%</span>
+                </div>
+                <div className="space-y-2">
+                  <div className="h-2.5 w-full rounded-full bg-zinc-100 overflow-hidden">
+                    <div className="dn-bar-pulse h-full rounded-full bg-zinc-900 group-hover:bg-red-600 transition-colors" />
+                  </div>
+                  <div className="flex justify-between text-[10px] text-zinc-400 font-mono">
+                    <span>18.4 MB</span>
+                    <span>6.6 MB</span>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 text-[10px] font-medium text-center">
+                  <span className="py-1 rounded-md bg-zinc-100 text-zinc-600">Draft</span>
+                  <span className="py-1 rounded-md bg-zinc-900 text-white">Balanced</span>
+                  <span className="py-1 rounded-md bg-zinc-100 text-zinc-600">Archival</span>
+                </div>
+              </div>
+              <div className="relative pt-6 flex items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500">
+                    <Gauge className="w-3.5 h-3.5 text-zinc-800" />
+                    <span>Weight Control</span>
+                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight text-zinc-950">Trim heavy decks</h3>
+                  <p className="text-xs text-zinc-500 leading-relaxed">
+                    Keep typography crisp while shrinking scans and presentations for mail or upload.
+                  </p>
+                </div>
+                <span className="h-9 w-9 shrink-0 rounded-full border border-zinc-200 group-hover:border-zinc-900 group-hover:bg-zinc-900 group-hover:text-white flex items-center justify-center transition-colors">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setHistoryOpen(true)}
+              className="group relative text-left rounded-3xl bg-[#14171f] text-white p-6 overflow-hidden border border-zinc-800 hover:border-amber-400/50 transition-all duration-300 flex flex-col justify-between min-h-[330px]"
+            >
+              <div className="relative h-40 rounded-2xl bg-[#0c0e13] border border-white/10 p-4 font-mono text-[11px] flex flex-col justify-between">
+                <div className="flex items-center justify-between text-zinc-400">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    100% Local Engine
+                  </span>
+                  <span className="text-[10px] text-amber-300/90">ENGINE</span>
+                </div>
+                <div className="space-y-1 text-[10px] text-zinc-300">
+                  <div className="text-zinc-500">$ pdf-lib + pdfjs-dist + fflate (In-Browser)</div>
+                  <div>200 OK · 142ms · SHA256 verified</div>
+                </div>
+                <div className="text-[10px] text-zinc-400 group-hover:text-white transition-colors">
+                  Open recent runs drawer →
+                </div>
+              </div>
+              <div className="relative pt-6 flex items-end justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-300/90">
+                    <Cpu className="w-3.5 h-3.5" />
+                    <span>Local Engine</span>
+                  </div>
+                  <h3 className="text-lg font-semibold tracking-tight">Audit every run</h3>
+                  <p className="text-xs text-zinc-400 leading-relaxed">
+                    Track completed merges, re-download artifacts, and keep processing on your machine.
+                  </p>
+                </div>
+                <span className="h-9 w-9 shrink-0 rounded-full bg-white/10 group-hover:bg-amber-400 group-hover:text-zinc-950 flex items-center justify-center transition-colors">
+                  <ArrowUpRight className="w-4 h-4" />
+                </span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        {/* Quiet Trust Strip */}
+        
+
+      </main>
+      {/* Mobile Floating Recent Jobs Button */}
+      <button
+        type="button"
+        data-testid="mobile-recent-fab"
+        onClick={() => setHistoryOpen(true)}
+        aria-label="Open recent jobs"
+        className="md:hidden fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-xl hover:bg-zinc-800 transition"
+      >
+        <Clock className="h-3.5 w-3.5 text-red-400" />
+        <span>Recent</span>
+        {recentJobs.length > 0 && (
+          <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+            {recentJobs.length}
+          </span>
+        )}
+      </button>
+
+      
+      {/* Premium Studio Footer */}
+      <FaqSection />
+      <footer className="bg-[#111216] text-zinc-300 border-t border-zinc-800/90">
+        <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="inline-flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 text-base font-semibold tracking-tight text-white"><img src="/logo.png" alt="Docnivo" className="w-7 h-7 rounded-lg object-cover shrink-0" /><span>Docnivo</span></span>
+                <span className="ml-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono text-emerald-300">
+                  v1 Studio
+                </span>
+              </div>
+              <p className="text-sm text-zinc-400 max-w-sm leading-relaxed">
+                A focused PDF studio combining client-side inspection rails with zero-backend browser execution and no file uploads.
+              </p>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8 text-sm">
+              <div className="space-y-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Workspace</div>
+                <ul className="space-y-2.5 text-zinc-300">
+                  <li><button type="button" onClick={() => { setActiveToolId("merge"); workspaceRef.current?.scrollIntoView({ behavior: "smooth" }); }} className="hover:text-white transition-colors">Merge PDF</button></li>
+                  <li><button type="button" onClick={() => { setActiveToolId("split"); workspaceRef.current?.scrollIntoView({ behavior: "smooth" }); }} className="hover:text-white transition-colors">Split PDF</button></li>
+                  <li><button type="button" onClick={() => { setActiveToolId("compress"); workspaceRef.current?.scrollIntoView({ behavior: "smooth" }); }} className="hover:text-white transition-colors">Compress PDF</button></li>
+                </ul>
+              </div>
+              <div className="space-y-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Pipelines</div>
+                <ul className="space-y-2.5 text-zinc-300">
+                  <li><button type="button" onClick={() => setHistoryOpen(true)} className="hover:text-white transition-colors">Recent Jobs</button></li>
+                  <li><span className="text-zinc-500">OCR &amp; Conversion</span></li>
+                  <li><span className="text-zinc-500">JPG to PDF</span></li>
+                </ul>
+              </div>
+              <div className="space-y-3">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Governance</div>
+                <ul className="space-y-2.5 text-zinc-300">
+                  <li><Link href="/about" className="text-zinc-400 hover:text-white transition-colors">About Docnivo</Link></li>
+                  <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+                  <li><Link href="/terms" className="hover:text-white transition-colors">Terms and Conditions</Link></li>
+                </ul>
+              
+              {!isAiTool && files.length > 0 && (
+                <div className="space-y-4">
+                <div className="dn-output-filename flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-zinc-200/80 bg-zinc-50/70 px-3.5 py-2.5">
+                  <label htmlFor="docnivo-output-name" className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                    Output Filename
+                  </label>
+                  <input
+                    id="docnivo-output-name"
+                    type="text"
+                    value={customOutputName}
+                    onChange={(e) => setCustomOutputName(e.target.value)}
+                    placeholder={`docnivo-${currentTool.id}`}
+                    className="w-full sm:w-64 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-900 focus:border-red-400 focus:outline-none"
+                  />
+                </div>
+
+              <div className="mt-4">
+                <PortalAuditCard fileName={auditFileName} bytes={auditBytes} />
+              </div>
+              </div>
+)}</div>
+            </div>
+          </div>
+
+          <div className="pt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+            <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3.5 py-1.5 text-zinc-300">
+              <Globe className="w-3.5 h-3.5 text-zinc-400" />
+              <span>English · EN</span>
+            </div>
+            <div>© 2026 Docnivo · PDF work, made simple</div>
+          </div>
+        </div>
+      
+      <section className="pt-6 pb-2 border-t border-zinc-800/70 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-1 text-center md:text-left">
+            <h2 className="text-lg font-semibold tracking-tight text-white">
+              Engineered for verifiable document pipelines
+            </h2>
+            <p className="text-xs text-zinc-400">
+              No mandatory cloud lock-in—built for instant browser previews and scalable processing.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-zinc-700">
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
               ISO-aligned hygiene
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <Lock className="w-4 h-4 text-zinc-800" />
               Encrypted transport
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-rose-300">
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <FileCheck2 className="w-4 h-4 text-red-600" />
               Deterministic output
             </span>
           </div>
-        </div>
-      </div>
-        </footer>
+        </section>
+    </footer>
 
 
       {/* #5 Recent Jobs Slide-Over Drawer */}
@@ -1349,7 +2129,7 @@ export default function HomePage() {
                       <span className="text-[10px] text-zinc-400">{j.completedAt}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Â· {formatBytes(j.totalBytes)} Â· {(j.elapsedMs / 1000).toFixed(1)}s
+                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} · {formatBytes(j.totalBytes)} · {(j.elapsedMs / 1000).toFixed(1)}s
                     </div>
                     <a
                       href={`${API_URL}/api/jobs/${j.id}/download`}
@@ -1497,7 +2277,7 @@ export default function HomePage() {
                       <span className="text-[10px] text-zinc-400">{j.completedAt}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Â· {formatBytes(j.totalBytes)} Â· {(j.elapsedMs / 1000).toFixed(1)}s
+                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} · {formatBytes(j.totalBytes)} · {(j.elapsedMs / 1000).toFixed(1)}s
                     </div>
                     <a
                       href={`${API_URL}/api/jobs/${j.id}/download`}
