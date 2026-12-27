@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { DocnivoSchema } from "@/components/DocnivoSchema";
 export const metadata: Metadata = {
   manifest: "/manifest.json",
-  title: "Docnivo â€” PDF work, made simple.",
+  title: "Docnivo - PDF work, made simple.",
   description: "Fast, clean PDF tools starting with Merge PDF.",
 };
 
