@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { DocnivoSchema } from "@/components/DocnivoSchema";
+import { FaqSection } from "@/components/FaqSection";
 
 export const metadata: Metadata = {
   manifest: "/manifest.json",
@@ -12,7 +13,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="bg-slate-50 text-slate-900 min-h-screen">
-        <DocnivoSchema />{children}</body>
+        <DocnivoSchema />{children}        <FaqSection />
+      </body>
     </html>
   );
 }
