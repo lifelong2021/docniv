@@ -76,3 +76,10 @@
 .dn-hero-glow {
   background: radial-gradient(65% 55% at 50% 0%, rgba(220, 38, 38, 0.08) 0%, rgba(255, 255, 255, 0) 72%);
 }
+
+/* Crisp text rendering for badges, pills, and tool headers */
+html, body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
