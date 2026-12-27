@@ -1844,7 +1844,7 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="text-sm text-zinc-500 max-w-md">
-              Visual page inspection, deterministic compression, and instant local job historyÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢-Ã‚Âwithout leaving your flow.
+              Visual page inspection, deterministic compression, and instant local job history - without leaving your flow.
             </p>
           </div>
 
@@ -1963,7 +1963,7 @@ export default function HomePage() {
                   <div>200 OK · 142ms · SHA256 verified</div>
                 </div>
                 <div className="text-[10px] text-zinc-400 group-hover:text-white transition-colors">
-                  Open recent runs drawer ÃƒÆ’Ã‚Â¢ÃƒÂ¢-Ã‚Â ÃƒÂ¢-Ã¢â€žÂ¢
+                  Open recent runs drawer
                 </div>
               </div>
               <div className="relative pt-6 flex items-end justify-between gap-4">
@@ -2018,7 +2018,7 @@ export default function HomePage() {
               Engineered for verifiable document pipelines
             </h2>
             <p className="text-xs text-zinc-400">
-              No mandatory cloud lock-inÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢-Ã‚Âbuilt for instant browser previews and scalable processing.
+              No mandatory cloud lock-in - built for instant browser previews and scalable processing.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-zinc-700">
@@ -2107,7 +2107,7 @@ export default function HomePage() {
               <Globe className="w-3.5 h-3.5 text-zinc-400" />
               <span>English · EN</span>
             </div>
-            <div>ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â© 2026 Docnivo - PDF work, made simple</div>
+            <div>&copy; 2026 Docnivo - PDF work, made simple</div>
           </div>
         </div>
       
