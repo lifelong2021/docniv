@@ -1972,30 +1972,7 @@ export default function HomePage() {
         </section>
 
         {/* Quiet Trust Strip */}
-        <section className="pt-6 pb-2 border-t border-zinc-200/70 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-1 text-center md:text-left">
-            <h2 className="text-lg font-semibold tracking-tight text-zinc-950">
-              Engineered for verifiable document pipelines
-            </h2>
-            <p className="text-xs text-zinc-500">
-              No mandatory cloud lock-in—built for instant browser previews and scalable processing.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-zinc-700">
-            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              ISO-aligned hygiene
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5">
-              <Lock className="w-4 h-4 text-zinc-800" />
-              Encrypted transport
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5">
-              <FileCheck2 className="w-4 h-4 text-red-600" />
-              Deterministic output
-            </span>
-          </div>
-        </section>
+        
 
       </main>
       {/* Mobile Floating Recent Jobs Button */}
@@ -2090,7 +2067,32 @@ export default function HomePage() {
             <div>© 2026 Docnivo · PDF work, made simple</div>
           </div>
         </div>
-      </footer>
+      
+      <section className="pt-6 pb-2 border-t border-zinc-800/70 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-1 text-center md:text-left">
+            <h2 className="text-lg font-semibold tracking-tight text-white">
+              Engineered for verifiable document pipelines
+            </h2>
+            <p className="text-xs text-zinc-400">
+              No mandatory cloud lock-in—built for instant browser previews and scalable processing.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-zinc-700">
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              ISO-aligned hygiene
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <Lock className="w-4 h-4 text-zinc-800" />
+              Encrypted transport
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <FileCheck2 className="w-4 h-4 text-red-600" />
+              Deterministic output
+            </span>
+          </div>
+        </section>
+    </footer>
 
 
       {/* #5 Recent Jobs Slide-Over Drawer */}
