@@ -20,5 +20,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: "https://docnivo.in/delete-pdf-pages", lastModified: new Date() },
     { url: "https://docnivo.in/organize-pdf", lastModified: new Date() },
     { url: "https://docnivo.in/pdf-to-jpg", lastModified: new Date() },
+    { url: "https://docnivo.in/compress-pdf-to-50kb", lastModified: new Date() },
+    { url: "https://docnivo.in/merge-pdf-files", lastModified: new Date() },
+    { url: "https://docnivo.in/split-pdf-pages", lastModified: new Date() },
+    { url: "https://docnivo.in/images-to-pdf", lastModified: new Date() },
   ];
 }

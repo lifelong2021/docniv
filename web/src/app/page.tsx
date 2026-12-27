@@ -11,6 +11,7 @@ import { MergePreviewRail } from "../components/MergePreviewRail";
 import { mergePdfFiles, splitPdfByRanges, removePdfPages, rotatePdfPages, reorderPdfPages, imagesToPdf, parsePageRanges, compressPdfStructural, compressPdfRasterized, compressPdfToTarget, getPdfPageCount, downloadPdfBytes } from "../lib/pdfClient";
 import { StatusDotButton, type EngineStatus } from "@/components/StatusDotButton";
 import { PortalAuditCard } from "@/components/PortalAuditCard";
+import { FaqSection } from "@/components/FaqSection";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -2016,6 +2017,7 @@ export default function HomePage() {
 
       
       {/* Premium Studio Footer */}
+      <FaqSection />
       <footer className="bg-[#111216] text-zinc-300 border-t border-zinc-800/90">
         <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
