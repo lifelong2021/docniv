@@ -1995,6 +1995,35 @@ export default function HomePage() {
       
       {/* Premium Studio Footer */}
       <FaqSection />
+
+      <div className="bg-[#111216] text-zinc-300 border-t border-zinc-800/90">
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <section className="pt-6 pb-2 border-t border-zinc-800/70 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-1 text-center md:text-left">
+            <h2 className="text-lg font-semibold tracking-tight text-white">
+              Engineered for verifiable document pipelines
+            </h2>
+            <p className="text-xs text-zinc-400">
+              No mandatory cloud lock-in—built for instant browser previews and scalable processing.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-zinc-700">
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              ISO-aligned hygiene
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <Lock className="w-4 h-4 text-zinc-800" />
+              Encrypted transport
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
+              <FileCheck2 className="w-4 h-4 text-red-600" />
+              Deterministic output
+            </span>
+          </div>
+        </section>
+        </div>
+      </div>
       <footer className="bg-[#111216] text-zinc-300 border-t border-zinc-800/90">
         <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -2068,30 +2097,7 @@ export default function HomePage() {
           </div>
         </div>
       
-      <section className="pt-6 pb-2 border-t border-zinc-800/70 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-1 text-center md:text-left">
-            <h2 className="text-lg font-semibold tracking-tight text-white">
-              Engineered for verifiable document pipelines
-            </h2>
-            <p className="text-xs text-zinc-400">
-              No mandatory cloud lock-in—built for instant browser previews and scalable processing.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-zinc-700">
-            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              ISO-aligned hygiene
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
-              <Lock className="w-4 h-4 text-zinc-800" />
-              Encrypted transport
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/60 px-3.5 py-1.5">
-              <FileCheck2 className="w-4 h-4 text-red-600" />
-              Deterministic output
-            </span>
-          </div>
-        </section>
+      
     </footer>
 
 
