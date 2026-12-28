@@ -731,9 +731,7 @@ export default function HomePage() {
     }
   };
 
-  return (
-      <>
-      {/* Anchored Popover Header */}
+  return (`n      {/* Anchored Popover Header */}
       <header
         ref={headerRef}
         className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90"
