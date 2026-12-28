@@ -47,6 +47,7 @@ from .phase6_ops import (
     compare_pdf_text,
 )
 
+from pathlib import Path
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+psycopg2://docnivo:docnivo_password@postgres:5432/docnivo")
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
