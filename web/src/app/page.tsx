@@ -2158,7 +2158,7 @@ export default function HomePage() {
         aria-label="Open recent jobs"
         className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 hover:bg-zinc-800 transition md:hidden"
       >
-        <Clock className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 hover:bg-zinc-800 transition md:hidden" />
+        <Clock className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 hover:bg-zinc-800 transition md:hidden text-white shrink-0" />
         <span>Recent</span>
         {recentJobs.length > 0 && (
           <span className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 hover:bg-zinc-800 transition md:hidden">
@@ -2166,9 +2166,9 @@ export default function HomePage() {
           </span>
         )}
       </button>
-          <div className="pointer-events-auto">
+          <div className="pointer-events-auto self-end">
             <FeedbackWidget activeTool={currentTool?.id} />
-          </div>
+          </div></div>
         </div>
 
 
