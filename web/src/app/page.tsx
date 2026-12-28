@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import FeedbackWidget from "@/components/FeedbackWidget";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command , Menu } from "lucide-react";
@@ -543,7 +544,7 @@ export default function HomePage() {
               res.originalBytes > 0
                 ? Math.max(0, Math.round(((res.originalBytes - res.outputBytes) / res.originalBytes) * 100))
                 : 0;
-            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller Â· ${res.modeUsed}${res.note ? ` Â· ${res.note}` : ""})`);
+            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller Ã‚Â· ${res.modeUsed}${res.note ? ` Ã‚Â· ${res.note}` : ""})`);
           }
           outName = "compressed-docnivo.pdf";
         } else if (currentTool.id === "merge") {
@@ -1033,7 +1034,7 @@ export default function HomePage() {
                   </Link>
                   <Link href="/terms" onClick={() => setContactOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
                     <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
-                    <div className="text-[11px] text-zinc-500">Usage terms Â· Surat, Gujarat</div>
+                    <div className="text-[11px] text-zinc-500">Usage terms Ã‚Â· Surat, Gujarat</div>
                   </Link>
                 </div>
               )}
@@ -1284,7 +1285,7 @@ export default function HomePage() {
                     </Link>
                     <Link href="/terms" onClick={() => setMobileSideMenuOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
                       <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
-                      <div className="text-[11px] text-zinc-500">Usage terms Â· Surat, Gujarat</div>
+                      <div className="text-[11px] text-zinc-500">Usage terms Ã‚Â· Surat, Gujarat</div>
                     </Link>
                   </div>
                 )}
@@ -1292,7 +1293,7 @@ export default function HomePage() {
             </nav>
 
             <div className="border-t border-zinc-200 px-4 py-3 text-[11px] text-zinc-500">
-              Docnivo Â· Surat, Gujarat, India
+              Docnivo Ã‚Â· Surat, Gujarat, India
             </div>
           </aside>
         </div>
@@ -1307,7 +1308,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200 text-[11px] font-medium text-zinc-600 shadow-2xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 <span>100% Local Processing</span>
-                <span className="text-zinc-300">Â·</span>
+                <span className="text-zinc-300">Ã‚Â·</span>
                 <span className="text-red-600 font-semibold">{currentTool.label}</span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950 flex items-center justify-center gap-3">
@@ -1402,8 +1403,8 @@ export default function HomePage() {
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between text-xs text-zinc-500">
                         <span>
-                          {files.length} file{files.length > 1 ? "s" : ""} Â· {formatBytes(totalBytes)}
-                          {currentTool.multiple && files.length > 1 ? " Â· Drag cards to reorder" : ""}
+                          {files.length} file{files.length > 1 ? "s" : ""} Ã‚Â· {formatBytes(totalBytes)}
+                          {currentTool.multiple && files.length > 1 ? " Ã‚Â· Drag cards to reorder" : ""}
                         </span>
                         <button
                           type="button"
@@ -1454,7 +1455,7 @@ export default function HomePage() {
                                   <span>{formatBytes(f.size)}</span>
                                   {pCount !== undefined && (
                                     <>
-                                      <span>Â·</span>
+                                      <span>Ã‚Â·</span>
                                       <span className="text-zinc-700 font-medium">
                                         {pCount} {pCount === 1 ? "page" : "pages"}
                                       </span>
@@ -1689,7 +1690,7 @@ export default function HomePage() {
                           </div>
                           <div className="text-[11px] text-emerald-800">
                             {files.length} input file{files.length > 1 ? "s" : ""} ({formatBytes(totalBytes)})
-                            {lastElapsedMs !== null ? ` Â· ${(lastElapsedMs / 1000).toFixed(1)}s` : ""}
+                            {lastElapsedMs !== null ? ` Ã‚Â· ${(lastElapsedMs / 1000).toFixed(1)}s` : ""}
                           </div>
                         </div>
                       </div>
@@ -1960,7 +1961,7 @@ export default function HomePage() {
                 </div>
                 <div className="space-y-1 text-[10px] text-zinc-300">
                   <div className="text-zinc-500">$ pdf-lib + pdfjs-dist + fflate (In-Browser)</div>
-                  <div>200 OK Â· 142ms Â· SHA256 verified</div>
+                  <div>200 OK Ã‚Â· 142ms Ã‚Â· SHA256 verified</div>
                 </div>
                 <div className="text-[10px] text-zinc-400 group-hover:text-white transition-colors">
                   Open recent runs drawer
@@ -2038,7 +2039,32 @@ export default function HomePage() {
         </section>
         </div>
       </div>
-      <footer className="bg-[#111216] text-zinc-300 border-t border-zinc-800/90">
+              <section data-docnivo-trust-strip className="max-w-6xl mx-auto px-4 sm:px-6 my-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl border border-zinc-200/80 bg-white/90 p-5 shadow-2xs">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">SSL</span>
+              <div>
+                <p className="text-sm font-semibold text-zinc-900">256-bit Encrypted Transport</p>
+                <p className="text-xs text-zinc-600 mt-0.5">Uploads travel over TLS and client tools never leave your browser.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-700 text-xs font-bold">TTL</span>
+              <div>
+                <p className="text-sm font-semibold text-zinc-900">Auto-Delete After Processing</p>
+                <p className="text-xs text-zinc-600 mt-0.5">Temporary worker jobs are purged automatically on schedule.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-800 text-xs font-bold">0%</span>
+              <div>
+                <p className="text-sm font-semibold text-zinc-900">No AI Training on Your Files</p>
+                <p className="text-xs text-zinc-600 mt-0.5">Documents are never sold, indexed, or used for model training.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <footer className="bg-[#111216] text-zinc-300 border-t border-zinc-800/90">
         <div className="max-w-7xl mx-auto px-6 py-16 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5 space-y-4">
@@ -2105,7 +2131,7 @@ export default function HomePage() {
           <div className="pt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
             <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3.5 py-1.5 text-zinc-300">
               <Globe className="w-3.5 h-3.5 text-zinc-400" />
-              <span>English Â· EN</span>
+              <span>English Ã‚Â· EN</span>
             </div>
             <div>&copy; 2026 Docnivo - PDF work, made simple</div>
           </div>
@@ -2113,6 +2139,7 @@ export default function HomePage() {
       
       
     </footer>
+        <FeedbackWidget activeTool={currentTool?.id} />
 
 
       {/* #5 Recent Jobs Slide-Over Drawer */}
@@ -2149,7 +2176,7 @@ export default function HomePage() {
                       <span className="text-[10px] text-zinc-400">{j.completedAt}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Â· {formatBytes(j.totalBytes)} Â· {(j.elapsedMs / 1000).toFixed(1)}s
+                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Ã‚Â· {formatBytes(j.totalBytes)} Ã‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
                     </div>
                     <a
                       href={`${API_URL}/api/jobs/${j.id}/download`}
@@ -2297,7 +2324,7 @@ export default function HomePage() {
                       <span className="text-[10px] text-zinc-400">{j.completedAt}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Â· {formatBytes(j.totalBytes)} Â· {(j.elapsedMs / 1000).toFixed(1)}s
+                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Ã‚Â· {formatBytes(j.totalBytes)} Ã‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
                     </div>
                     <a
                       href={`${API_URL}/api/jobs/${j.id}/download`}
