@@ -544,7 +544,7 @@ export default function HomePage() {
               res.originalBytes > 0
                 ? Math.max(0, Math.round(((res.originalBytes - res.outputBytes) / res.originalBytes) * 100))
                 : 0;
-            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller Ã‚Â· ${res.modeUsed}${res.note ? ` Ã‚Â· ${res.note}` : ""})`);
+            setLastSizeSummary(`${origLabel} -> ${outLabel} (${pct}% smaller Ãƒâ€šÃ‚Â· ${res.modeUsed}${res.note ? ` Ãƒâ€šÃ‚Â· ${res.note}` : ""})`);
           }
           outName = "compressed-docnivo.pdf";
         } else if (currentTool.id === "merge") {
@@ -1034,7 +1034,7 @@ export default function HomePage() {
                   </Link>
                   <Link href="/terms" onClick={() => setContactOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
                     <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
-                    <div className="text-[11px] text-zinc-500">Usage terms Ã‚Â· Surat, Gujarat</div>
+                    <div className="text-[11px] text-zinc-500">Usage terms Ãƒâ€šÃ‚Â· Surat, Gujarat</div>
                   </Link>
                 </div>
               )}
@@ -1285,7 +1285,7 @@ export default function HomePage() {
                     </Link>
                     <Link href="/terms" onClick={() => setMobileSideMenuOpen(false)} className="block rounded-xl border border-zinc-200/80 p-2.5 hover:border-red-200 hover:bg-red-50/40">
                       <div className="text-xs font-semibold text-zinc-950">Terms &amp; Conditions</div>
-                      <div className="text-[11px] text-zinc-500">Usage terms Ã‚Â· Surat, Gujarat</div>
+                      <div className="text-[11px] text-zinc-500">Usage terms Ãƒâ€šÃ‚Â· Surat, Gujarat</div>
                     </Link>
                   </div>
                 )}
@@ -1293,7 +1293,7 @@ export default function HomePage() {
             </nav>
 
             <div className="border-t border-zinc-200 px-4 py-3 text-[11px] text-zinc-500">
-              Docnivo Ã‚Â· Surat, Gujarat, India
+              Docnivo Ãƒâ€šÃ‚Â· Surat, Gujarat, India
             </div>
           </aside>
         </div>
@@ -1308,7 +1308,7 @@ export default function HomePage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-zinc-200 text-[11px] font-medium text-zinc-600 shadow-2xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                 <span>100% Local Processing</span>
-                <span className="text-zinc-300">Ã‚Â·</span>
+                <span className="text-zinc-300">Ãƒâ€šÃ‚Â·</span>
                 <span className="text-red-600 font-semibold">{currentTool.label}</span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-zinc-950 flex items-center justify-center gap-3">
@@ -1403,8 +1403,8 @@ export default function HomePage() {
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between text-xs text-zinc-500">
                         <span>
-                          {files.length} file{files.length > 1 ? "s" : ""} Ã‚Â· {formatBytes(totalBytes)}
-                          {currentTool.multiple && files.length > 1 ? " Ã‚Â· Drag cards to reorder" : ""}
+                          {files.length} file{files.length > 1 ? "s" : ""} Ãƒâ€šÃ‚Â· {formatBytes(totalBytes)}
+                          {currentTool.multiple && files.length > 1 ? " Ãƒâ€šÃ‚Â· Drag cards to reorder" : ""}
                         </span>
                         <button
                           type="button"
@@ -1455,7 +1455,7 @@ export default function HomePage() {
                                   <span>{formatBytes(f.size)}</span>
                                   {pCount !== undefined && (
                                     <>
-                                      <span>Ã‚Â·</span>
+                                      <span>Ãƒâ€šÃ‚Â·</span>
                                       <span className="text-zinc-700 font-medium">
                                         {pCount} {pCount === 1 ? "page" : "pages"}
                                       </span>
@@ -1690,7 +1690,7 @@ export default function HomePage() {
                           </div>
                           <div className="text-[11px] text-emerald-800">
                             {files.length} input file{files.length > 1 ? "s" : ""} ({formatBytes(totalBytes)})
-                            {lastElapsedMs !== null ? ` Ã‚Â· ${(lastElapsedMs / 1000).toFixed(1)}s` : ""}
+                            {lastElapsedMs !== null ? ` Ãƒâ€šÃ‚Â· ${(lastElapsedMs / 1000).toFixed(1)}s` : ""}
                           </div>
                         </div>
                       </div>
@@ -1961,7 +1961,7 @@ export default function HomePage() {
                 </div>
                 <div className="space-y-1 text-[10px] text-zinc-300">
                   <div className="text-zinc-500">$ pdf-lib + pdfjs-dist + fflate (In-Browser)</div>
-                  <div>200 OK Ã‚Â· 142ms Ã‚Â· SHA256 verified</div>
+                  <div>200 OK Ãƒâ€šÃ‚Â· 142ms Ãƒâ€šÃ‚Â· SHA256 verified</div>
                 </div>
                 <div className="text-[10px] text-zinc-400 group-hover:text-white transition-colors">
                   Open recent runs drawer
@@ -2039,27 +2039,41 @@ export default function HomePage() {
         </section>
         </div>
       </div>
-              <section data-docnivo-trust-strip className="max-w-6xl mx-auto px-4 sm:px-6 my-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 rounded-2xl border border-zinc-200/80 bg-white/90 p-5 shadow-2xs">
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">SSL</span>
+        <section data-docnivo-trust-strip className="max-w-6xl mx-auto px-4 sm:px-6 my-12">
+          <div className="rounded-3xl border border-zinc-200/90 bg-gradient-to-b from-white to-zinc-50/90 p-5 sm:p-7 shadow-[0_10px_30px_-15px_rgba(15,23,42,0.12)]">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-5 mb-5 border-b border-zinc-200/80">
               <div>
-                <p className="text-sm font-semibold text-zinc-900">256-bit Encrypted Transport</p>
-                <p className="text-xs text-zinc-600 mt-0.5">Uploads travel over TLS and client tools never leave your browser.</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-red-600">Privacy &amp; Security</p>
+                <h2 className="text-lg sm:text-xl font-semibold tracking-tight text-zinc-900 mt-1">Built for sensitive files</h2>
               </div>
+              <p className="text-xs text-zinc-500">Zero-retention architecture across local and worker pipelines</p>
             </div>
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-700 text-xs font-bold">TTL</span>
-              <div>
-                <p className="text-sm font-semibold text-zinc-900">Auto-Delete After Processing</p>
-                <p className="text-xs text-zinc-600 mt-0.5">Temporary worker jobs are purged automatically on schedule.</p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+              <div className="group relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300/80 hover:shadow-md">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 text-xs font-bold tracking-wide">SSL</span>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">TLS 1.3</span>
+                </div>
+                <h3 className="text-sm font-semibold text-zinc-900">256-bit Encrypted Transport</h3>
+                <p className="text-xs leading-relaxed text-zinc-600 mt-1.5">Uploads travel over encrypted connections, while browser-native tools stay completely local.</p>
               </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-800 text-xs font-bold">0%</span>
-              <div>
-                <p className="text-sm font-semibold text-zinc-900">No AI Training on Your Files</p>
-                <p className="text-xs text-zinc-600 mt-0.5">Documents are never sold, indexed, or used for model training.</p>
+
+              <div className="group relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-red-300/80 hover:shadow-md">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-700 ring-1 ring-red-200/70 text-xs font-bold tracking-wide">TTL</span>
+                  <span className="rounded-full bg-red-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-red-700">Auto-Purge</span>
+                </div>
+                <h3 className="text-sm font-semibold text-zinc-900">Auto-Delete After Processing</h3>
+                <p className="text-xs leading-relaxed text-zinc-600 mt-1.5">Temporary worker artifacts are wiped on a strict schedule so nothing lingers on disk.</p>
+              </div>
+
+              <div className="group relative overflow-hidden rounded-2xl border border-zinc-200/80 bg-white p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-zinc-400/80 hover:shadow-md">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-900 text-white text-xs font-bold tracking-wide">0%</span>
+                  <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-700">Private</span>
+                </div>
+                <h3 className="text-sm font-semibold text-zinc-900">No AI Training on Your Files</h3>
+                <p className="text-xs leading-relaxed text-zinc-600 mt-1.5">Your documents are never sold, indexed, shared with third parties, or used to train models.</p>
               </div>
             </div>
           </div>
@@ -2131,7 +2145,7 @@ export default function HomePage() {
           <div className="pt-8 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
             <div className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3.5 py-1.5 text-zinc-300">
               <Globe className="w-3.5 h-3.5 text-zinc-400" />
-              <span>English Ã‚Â· EN</span>
+              <span>English Ãƒâ€šÃ‚Â· EN</span>
             </div>
             <div>&copy; 2026 Docnivo - PDF work, made simple</div>
           </div>
@@ -2176,7 +2190,7 @@ export default function HomePage() {
                       <span className="text-[10px] text-zinc-400">{j.completedAt}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Ã‚Â· {formatBytes(j.totalBytes)} Ã‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
+                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Ãƒâ€šÃ‚Â· {formatBytes(j.totalBytes)} Ãƒâ€šÃ‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
                     </div>
                     <a
                       href={`${API_URL}/api/jobs/${j.id}/download`}
@@ -2324,7 +2338,7 @@ export default function HomePage() {
                       <span className="text-[10px] text-zinc-400">{j.completedAt}</span>
                     </div>
                     <div className="text-[11px] text-zinc-500">
-                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Ã‚Â· {formatBytes(j.totalBytes)} Ã‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
+                      {j.fileCount} file{j.fileCount > 1 ? "s" : ""} Ãƒâ€šÃ‚Â· {formatBytes(j.totalBytes)} Ãƒâ€šÃ‚Â· {(j.elapsedMs / 1000).toFixed(1)}s
                     </div>
                     <a
                       href={`${API_URL}/api/jobs/${j.id}/download`}
