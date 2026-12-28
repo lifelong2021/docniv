@@ -1069,11 +1069,9 @@ export default function HomePage() {
               )}
             </button>
 
-            <div className="hidden md:inline-flex"><StatusDotButton status={engineStatus} align="right" /></div>
           </div>
                     <div className="flex md:hidden items-center gap-1.5 shrink-0">
 <div className="flex md:hidden items-center gap-1.5 shrink-0">
-              <StatusDotButton status={engineStatus} align="right" />
               <button
               type="button"
               onClick={() => setMobileSideMenuOpen(true)}
@@ -1225,9 +1223,10 @@ export default function HomePage() {
                   setMobileSideMenuOpen(false);
                   setHistoryOpen(true);
                 }}
-                className="w-full rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-left text-sm font-medium text-zinc-800 hover:bg-zinc-50"
+                className="flex w-full items-center gap-2 rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5 text-left text-sm font-medium text-zinc-800 hover:bg-zinc-50"
               >
-                Recent Jobs {recentJobs.length > 0 ? `(${recentJobs.length})` : ""}
+                <Clock className="w-4 h-4 text-zinc-600 shrink-0" />
+                <span>Recent Jobs {recentJobs.length > 0 ? `(${recentJobs.length})` : ""}</span>
               </button>
 
               <div
