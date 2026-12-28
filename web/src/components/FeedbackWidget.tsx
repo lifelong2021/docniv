@@ -28,7 +28,7 @@ export default function FeedbackWidget({ activeTool }: { activeTool?: string }) 
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-40">
+    <div className="relative pointer-events-auto self-end">
       {!open ? (
         <button
           type="button"
