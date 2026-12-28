@@ -1,4 +1,4 @@
-﻿from dataclasses import dataclass
+from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class ToolSpec:
@@ -44,3 +44,24 @@ TOOL_REGISTRY: dict[str, ToolSpec] = {
     "ai-translate": ToolSpec("ai-translate", "AI Translate", "AI", ("application/pdf",), 25, 100),
     "pdf-to-markdown": ToolSpec("pdf-to-markdown", "PDF to Markdown", "AI", ("application/pdf",), 25, 150),
 }
+
+# Frontend slug aliases
+_ALIASES = {
+    "organize-pdf": "organize",
+    "ppt-to-pdf": "powerpoint-to-pdf",
+    "pdf-to-ppt": "pdf-to-powerpoint",
+    "crop-pdf": "crop",
+    "pdf-forms": "forms",
+    "unlock-pdf": "unlock",
+    "protect-pdf": "protect",
+    "sign-pdf": "sign",
+    "redact-pdf": "redact",
+    "compare-pdf": "compare",
+    "ai-markdown": "pdf-to-markdown",
+    "png-to-pdf": "jpg-to-pdf",
+    "pdf-to-png": "pdf-to-jpg",
+    "pdf-to-html": "pdf-to-markdown",
+}
+for _alias, _target in _ALIASES.items():
+    if _target in TOOL_REGISTRY and _alias not in TOOL_REGISTRY:
+        TOOL_REGISTRY[_alias] = TOOL_REGISTRY[_target]
