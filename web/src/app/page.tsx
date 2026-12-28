@@ -4,7 +4,7 @@ import Link from "next/link";
 import FeedbackWidget from "@/components/FeedbackWidget";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command, Menu, Home, ScanText, Shield, MessageSquare } from "lucide-react";
+import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command, Menu, Home, ScanText, Shield, MessageSquare, FolderKanban } from "lucide-react";
 import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
@@ -1197,7 +1197,7 @@ export default function HomePage() {
                   onClick={() => setMobileAllToolsOpen((v) => !v)}
                   className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-semibold text-zinc-900"
                 >
-                  <span>All PDF Tools</span>
+                  <span className="inline-flex items-center gap-2"><Sparkles className="w-4 h-4 text-red-600 shrink-0" /><span>All PDF Tools</span></span>
                   <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileAllToolsOpen ? "rotate-180" : ""}`} />
                 </button>
                 {mobileAllToolsOpen && (
@@ -1250,7 +1250,7 @@ export default function HomePage() {
                   onClick={() => setMobileContactOpen((v) => !v)}
                   className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-semibold text-zinc-900"
                 >
-                  <span>Contact Us</span>
+                  <span className="inline-flex items-center gap-2"><MessageSquare className="w-4 h-4 text-zinc-600 shrink-0" /><span>Contact Us</span></span>
                   <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileContactOpen ? "rotate-180" : ""}`} />
                 </button>
                 {mobileContactOpen && (
