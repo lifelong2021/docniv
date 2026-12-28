@@ -97,7 +97,7 @@ export async function auditPdfLocally(
 export function buildVerificationReceiptText(report: PdfAuditReport, ruleLabel: string): string {
   return [
     "DOCNIVO LOCAL VERIFICATION RECEIPT",
-    "---------------------------------",
+    " - ",
     `File: ${report.fileName}`,
     `Size: ${(report.byteLength / 1024).toFixed(1)} KB (${report.byteLength} bytes)`,
     `Pages: ${report.pageCount}`,
