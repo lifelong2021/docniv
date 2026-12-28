@@ -97,6 +97,10 @@ def process_job(job_id: str):
                 _stamp_visible_signature(merged_path, signed_path)
                 out_path = signed_path
             out_key = f"outputs/{job_id}/{uuid.uuid4()}.pdf"
+            if (job.tool_slug or "").lower() in ("sign", "sign-pdf"):
+                signed_path = os.path.join(tmpdir, "signed.pdf")
+                _stamp_visible_signature(out_path, signed_path)
+                out_path = signed_path
             s3.upload_file(out_path, bucket, out_key, ExtraArgs={"ContentType": "application/pdf"})
         job.output_key = out_key
         job.status = "completed"
