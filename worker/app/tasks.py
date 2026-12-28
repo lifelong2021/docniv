@@ -188,8 +188,8 @@ def _dispatch_tool(slug: str, local_files: list, tmpdir: str):
         return Path(out).read_bytes(), "application/pdf", "pdf"
 
     if slug in ("crop", "crop-pdf"):
-        margins = {"top": 18.0, "bottom": 18.0, "left": 18.0, "right": 18.0}
-        return crop_pdf(first_bytes, margins), "application/pdf", "pdf"
+        margins_pt = (18.0, 18.0, 18.0, 18.0)
+        return crop_pdf(first_bytes, margins_pt), "application/pdf", "pdf"
 
     if slug == "watermark":
         reader = PdfReader(first)
