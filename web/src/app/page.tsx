@@ -731,7 +731,7 @@ export default function HomePage() {
     }
   };
 
-  return (`n      {/* Anchored Popover Header */}
+  return (<>`n      {/* Anchored Popover Header */}
       <header
         ref={headerRef}
         className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90"
@@ -2167,7 +2167,6 @@ export default function HomePage() {
           <div className="pointer-events-auto self-end">
             <FeedbackWidget activeTool={currentTool?.id} />
           </div></div>
-        </div>
 
 
       {/* #5 Recent Jobs Slide-Over Drawer */}
