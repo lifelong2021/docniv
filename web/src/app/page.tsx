@@ -1142,10 +1142,10 @@ export default function HomePage() {
 
             <nav className="flex-1 overflow-y-auto p-4 space-y-4">
               <div className="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-                <Link href="/merge-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">Merge PDF</Link>
-                <Link href="/split-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">Split PDF</Link>
-                <Link href="/compress-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">Compress PDF</Link>
-                <Link href="/jpg-to-pdf" onClick={() => setMobileSideMenuOpen(false)} className="rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">JPG to PDF</Link>
+                <Link href="/merge-pdf" onClick={() => setMobileSideMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">{getDrawerToolIcon("merge")}<span>Merge PDF</span></Link>
+                <Link href="/split-pdf" onClick={() => setMobileSideMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">{getDrawerToolIcon("split")}<span>Split PDF</span></Link>
+                <Link href="/compress-pdf" onClick={() => setMobileSideMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">{getDrawerToolIcon("compress")}<span>Compress PDF</span></Link>
+                <Link href="/jpg-to-pdf" onClick={() => setMobileSideMenuOpen(false)} className="flex items-center gap-2.5 rounded-xl px-3 py-2 hover:bg-red-50 hover:text-red-700">{getDrawerToolIcon("jpg-to-pdf")}<span>JPG to PDF</span></Link>
               </div>
 
               <div
@@ -1168,7 +1168,7 @@ export default function HomePage() {
                   onClick={() => setMobileConvertOpen((v) => !v)}
                   className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-semibold text-zinc-900"
                 >
-                  <span>Convert PDF</span>
+                  <span className="inline-flex items-center gap-2"><FileText className="w-4 h-4 text-red-600 shrink-0" /><span>Convert PDF</span></span>
                   <ChevronDown className={`h-4 w-4 text-zinc-500 transition-transform ${mobileConvertOpen ? "rotate-180" : ""}`} />
                 </button>
                 {mobileConvertOpen && (
@@ -1181,9 +1181,10 @@ export default function HomePage() {
                           selectTool(tool, true);
                           setMobileSideMenuOpen(false);
                         }}
-                        className="rounded-lg px-2.5 py-1.5 text-left hover:bg-red-50 hover:text-red-700"
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-red-50 hover:text-red-700"
                       >
-                        {tool.label}
+                        {getDrawerToolIcon(tool.id)}
+                        <span className="truncate">{tool.label}</span>
                       </button>
                     ))}
                   </div>
@@ -1223,9 +1224,10 @@ export default function HomePage() {
                           selectTool(tool, true);
                           setMobileSideMenuOpen(false);
                         }}
-                        className="rounded-lg px-2.5 py-1.5 text-left hover:bg-red-50 hover:text-red-700"
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-red-50 hover:text-red-700"
                       >
-                        {tool.label}
+                        {getDrawerToolIcon(tool.id)}
+                        <span className="truncate">{tool.label}</span>
                       </button>
                     ))}
                   </div>
