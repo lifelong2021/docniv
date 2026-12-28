@@ -212,6 +212,25 @@ export default function HomePage() {
   const [targetSizeValue, setTargetSizeValue] = useState<string>("");
   const [pdfPageCount, setPdfPageCount] = useState<number>(0);
   const [removedPagesSet, setRemovedPagesSet] = useState<Set<number>>(new Set());
+  const [pageEditorModal, setPageEditorModal] = useState<"remove-pages" | "crop-pdf" | null>(null);
+  const [draftRemovedPages, setDraftRemovedPages] = useState<Set<number>>(new Set());
+  const [cropScope, setCropScope] = useState<"all" | "selected">("all");
+  const [cropSelectedPages, setCropSelectedPages] = useState<Set<number>>(new Set());
+  const [draftCropScope, setDraftCropScope] = useState<"all" | "selected">("all");
+  const [draftCropPages, setDraftCropPages] = useState<Set<number>>(new Set());
+  const [cropMarginsPt, setCropMarginsPt] = useState<{ top: number; bottom: number; left: number; right: number }>({
+    top: 18,
+    bottom: 18,
+    left: 18,
+    right: 18,
+  });
+  const [draftCropMargins, setDraftCropMargins] = useState<{ top: number; bottom: number; left: number; right: number }>({
+    top: 18,
+    bottom: 18,
+    left: 18,
+    right: 18,
+  });
+  const autoOpenedEditorKeyRef = React.useRef<string>("");
   const [lastSizeSummary, setLastSizeSummary] = useState<string>("");
 
   useEffect(() => {
@@ -544,6 +563,14 @@ export default function HomePage() {
       })
     );
     files.forEach((f) => form.append("files", f));
+    if (removedPagesSet.size > 0) {
+      form.append("removed_pages", JSON.stringify(Array.from(removedPagesSet).sort((a, b) => a - b)));
+    }
+    if (currentTool.id === "crop-pdf") {
+      form.append("crop_scope", cropScope);
+      form.append("crop_pages", JSON.stringify(Array.from(cropSelectedPages).sort((a, b) => a - b)));
+      form.append("crop_margins", JSON.stringify(cropMarginsPt));
+    }
 
     setBusy(true);
     setStatus("Processing locally...");
@@ -614,7 +641,11 @@ export default function HomePage() {
             outBytes = await splitPdfByRanges(primaryFile, parsedPages);
             outName = "extracted-docnivo.pdf";
           } else if (currentTool.id === "remove-pages") {
-            outBytes = await removePdfPages(primaryFile, parsedPages);
+            const remList =
+              removedPagesSet.size > 0
+                ? Array.from(removedPagesSet).sort((a, b) => a - b)
+                : parsedPages;
+            outBytes = await removePdfPages(primaryFile, remList);
             outName = "trimmed-docnivo.pdf";
           } else if (currentTool.id === "rotate") {
             const angleMatch = pageRanges.match(/\b(90|180|270)\b/);
@@ -1592,6 +1623,44 @@ export default function HomePage() {
                           </div>
                         </div>
                       )}
+                      {pdfPageCount > 0 && (
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="text-zinc-600">
+                            Saved to remove: <strong>{removedPagesSet.size}</strong> page(s)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDraftRemovedPages(new Set(removedPagesSet));
+                              setPageEditorModal("remove-pages");
+                            }}
+                            className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-800 hover:border-red-500"
+                          >
+                            Open Page Popup
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {activeToolId === "crop-pdf" && pdfPageCount > 0 && (
+                    <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="text-zinc-700">
+                        Crop scope: <strong>{cropScope === "all" ? `All ${pdfPageCount} pages` : `${cropSelectedPages.size} selected page(s)`}</strong>{" "}
+                        ? Margins (pt): T {cropMarginsPt.top}, B {cropMarginsPt.bottom}, L {cropMarginsPt.left}, R {cropMarginsPt.right}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDraftCropScope(cropScope);
+                          setDraftCropPages(new Set(cropSelectedPages));
+                          setDraftCropMargins({ ...cropMarginsPt });
+                          setPageEditorModal("crop-pdf");
+                        }}
+                        className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 font-semibold text-zinc-800 hover:border-red-500"
+                      >
+                        Select Pages &amp; Crop
+                      </button>
                     </div>
                   )}
 
@@ -2481,7 +2550,208 @@ export default function HomePage() {
                 ))}
             </div>
           </div>
+        
+      {pageEditorModal && pdfPageCount > 0 && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-3xl rounded-2xl bg-white shadow-2xl border border-zinc-200 overflow-hidden flex flex-col max-h-[88vh]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200">
+              <div>
+                <h3 className="text-base font-bold text-zinc-900">
+                  {pageEditorModal === "remove-pages" ? "Remove Pages ? Select & Save" : "Crop PDF ? Choose Pages & Margins"}
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  {pageEditorModal === "remove-pages"
+                    ? "Tap ? on pages to mark for removal, then click Save Removed Pages."
+                    : "Choose All Pages or specific pages, set margins (pt), then click Save Crop."}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPageEditorModal(null)}
+                className="rounded-lg px-2.5 py-1 text-sm font-semibold text-zinc-600 hover:bg-zinc-100"
+              >
+                ?
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto space-y-4 flex-1">
+              {pageEditorModal === "crop-pdf" && (
+                <div className="space-y-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setDraftCropScope("all")}
+                      className={`px-3 py-1.5 rounded-lg font-semibold border ${
+                        draftCropScope === "all"
+                          ? "bg-zinc-900 text-white border-zinc-900"
+                          : "bg-white text-zinc-700 border-zinc-300"
+                      }`}
+                    >
+                      All Pages ({pdfPageCount})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDraftCropScope("selected")}
+                      className={`px-3 py-1.5 rounded-lg font-semibold border ${
+                        draftCropScope === "selected"
+                          ? "bg-zinc-900 text-white border-zinc-900"
+                          : "bg-white text-zinc-700 border-zinc-300"
+                      }`}
+                    >
+                      Selected Pages ({draftCropPages.size})
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    {(["top", "bottom", "left", "right"] as const).map((side) => (
+                      <label key={side} className="flex flex-col gap-1 font-medium text-zinc-700 capitalize">
+                        {side} (pt)
+                        <input
+                          type="number"
+                          min={0}
+                          max={250}
+                          value={draftCropMargins[side]}
+                          onChange={(e) =>
+                            setDraftCropMargins((prev) => ({
+                              ...prev,
+                              [side]: Math.max(0, Number(e.target.value) || 0),
+                            }))
+                          }
+                          className="rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-sm"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2.5">
+                {Array.from({ length: pdfPageCount }, (_, i) => i + 1).map((pageNum) => {
+                  if (pageEditorModal === "remove-pages") {
+                    const marked = draftRemovedPages.has(pageNum);
+                    return (
+                      <button
+                        key={pageNum}
+                        type="button"
+                        onClick={() => {
+                          const next = new Set(draftRemovedPages);
+                          if (next.has(pageNum)) next.delete(pageNum);
+                          else next.add(pageNum);
+                          setDraftRemovedPages(next);
+                        }}
+                        className={`relative rounded-xl border p-3 text-left transition ${
+                          marked
+                            ? "border-red-500 bg-red-50 text-red-700 opacity-80"
+                            : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400"
+                        }`}
+                      >
+                        <span className="absolute top-1.5 right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-[11px] font-bold text-white">
+                          ?
+                        </span>
+                        <div className="text-xs font-bold">Page {pageNum}</div>
+                        <div className="text-[10px] mt-1">{marked ? "Marked to remove" : "Keep"}</div>
+                      </button>
+                    );
+                  }
+
+                  const selected = draftCropScope === "all" || draftCropPages.has(pageNum);
+                  return (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => {
+                        setDraftCropScope("selected");
+                        const next = new Set(draftCropPages);
+                        if (next.has(pageNum)) next.delete(pageNum);
+                        else next.add(pageNum);
+                        setDraftCropPages(next);
+                      }}
+                      className={`rounded-xl border p-3 text-left transition ${
+                        selected
+                          ? "border-blue-600 bg-blue-50 text-blue-900"
+                          : "border-zinc-200 bg-white text-zinc-500"
+                      }`}
+                    >
+                      <div className="text-xs font-bold">Page {pageNum}</div>
+                      <div className="text-[10px] mt-1">{selected ? "Will crop" : "Skip"}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-zinc-200 bg-zinc-50">
+              {pageEditorModal === "remove-pages" ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setDraftRemovedPages(new Set())}
+                    className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+                  >
+                    Restore All
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPageEditorModal(null)}
+                      className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const sorted = Array.from(draftRemovedPages).sort((a, b) => a - b);
+                        setRemovedPagesSet(new Set(sorted));
+                        setPageRanges(sorted.join(", "));
+                        setPageEditorModal(null);
+                      }}
+                      className="rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
+                    >
+                      Save Removed Pages ({draftRemovedPages.size})
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraftCropScope("all");
+                      setDraftCropPages(new Set());
+                    }}
+                    className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-semibold text-zinc-700 hover:bg-zinc-100"
+                  >
+                    Select All Pages
+                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPageEditorModal(null)}
+                      className="rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-700"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCropScope(draftCropScope);
+                        setCropSelectedPages(new Set(draftCropPages));
+                        setCropMarginsPt({ ...draftCropMargins });
+                        setPageEditorModal(null);
+                      }}
+                      className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                    >
+                      Save Crop
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         </div>
+      )}
+
+</div>
       )}
 
       </>
