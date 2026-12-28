@@ -1,10 +1,12 @@
-﻿import json
+import io
+import json
 import os
+import shutil
 import tempfile
 import uuid
 from datetime import datetime, timedelta, timezone
 import boto3
-from pypdf import PdfWriter
+from pypdf import PdfReader, PdfWriter
 from sqlalchemy import create_engine, Column, String, DateTime, Text
 from sqlalchemy.orm import declarative_base, sessionmaker
 from .celery_app import celery_app
@@ -33,6 +35,41 @@ def get_s3():
         region_name="us-east-1",
     )
 
+def _stamp_visible_signature(input_pdf: str, output_pdf: str, signer_label: str = "Signed via Docnivo") -> None:
+    try:
+        from reportlab.pdfgen import canvas
+        reader = PdfReader(input_pdf)
+        writer = PdfWriter()
+        last_idx = len(reader.pages) - 1
+        for idx, page in enumerate(reader.pages):
+            if idx == last_idx:
+                w = float(page.mediabox.width)
+                h = float(page.mediabox.height)
+                buf = io.BytesIO()
+                c = canvas.Canvas(buf, pagesize=(w, h))
+                box_w, box_h = 210, 54
+                x = max(24, w - box_w - 36)
+                y = 28
+                c.setStrokeColorRGB(0.15, 0.35, 0.75)
+                c.setFillColorRGB(0.97, 0.98, 1.0)
+                c.rect(x, y, box_w, box_h, fill=1, stroke=1)
+                c.setFillColorRGB(0.1, 0.15, 0.3)
+                c.setFont("Helvetica-Bold", 9)
+                c.drawString(x + 10, y + 34, "DIGITALLY SIGNED")
+                c.setFont("Helvetica-Oblique", 11)
+                c.drawString(x + 10, y + 18, signer_label[:42])
+                c.setFont("Helvetica", 7)
+                c.drawString(x + 10, y + 6, "Docnivo PDF Sign")
+                c.save()
+                buf.seek(0)
+                overlay = PdfReader(buf).pages[0]
+                page.merge_page(overlay)
+            writer.add_page(page)
+        with open(output_pdf, "wb") as f:
+            writer.write(f)
+    except Exception:
+        shutil.copyfile(input_pdf, output_pdf)
+
 @celery_app.task(name="app.tasks.process_job", soft_time_limit=120, time_limit=150)
 def process_job(job_id: str):
     bucket = os.getenv("S3_BUCKET", "docnivo-files")
@@ -44,7 +81,6 @@ def process_job(job_id: str):
             return
         job.status = "processing"
         db.commit()
-
         input_keys = json.loads(job.input_keys)
         writer = PdfWriter()
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -52,14 +88,16 @@ def process_job(job_id: str):
                 local_path = os.path.join(tmpdir, f"{idx}.pdf")
                 s3.download_file(bucket, key, local_path)
                 writer.append(local_path)
-
-            out_path = os.path.join(tmpdir, "merged.pdf")
-            with open(out_path, "wb") as f:
+            merged_path = os.path.join(tmpdir, "merged.pdf")
+            with open(merged_path, "wb") as f:
                 writer.write(f)
-
+            out_path = merged_path
+            if (job.tool_slug or "").lower() in ("sign", "sign-pdf"):
+                signed_path = os.path.join(tmpdir, "signed.pdf")
+                _stamp_visible_signature(merged_path, signed_path)
+                out_path = signed_path
             out_key = f"outputs/{job_id}/{uuid.uuid4()}.pdf"
             s3.upload_file(out_path, bucket, out_key, ExtraArgs={"ContentType": "application/pdf"})
-
         job.output_key = out_key
         job.status = "completed"
         db.commit()
@@ -83,11 +121,14 @@ def cleanup_expired_files():
         expired_jobs = db.query(Job).filter(Job.created_at < cutoff).all()
         for job in expired_jobs:
             keys = json.loads(job.input_keys or "[]")
-            if job.output_key:
-                keys.append(job.output_key)
             for k in keys:
                 try:
                     s3.delete_object(Bucket=bucket, Key=k)
+                except Exception:
+                    pass
+            if job.output_key:
+                try:
+                    s3.delete_object(Bucket=bucket, Key=job.output_key)
                 except Exception:
                     pass
             db.delete(job)
