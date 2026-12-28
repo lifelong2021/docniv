@@ -731,7 +731,9 @@ export default function HomePage() {
     }
   };
 
-  return (<>`n      {/* Anchored Popover Header */}
+  return (
+      <>
+{/* Anchored Popover Header */}
       <header
         ref={headerRef}
         className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200/90"
@@ -2145,28 +2147,15 @@ export default function HomePage() {
       
       
     </footer>
-                        <div
+                                <div
           data-docnivo-fab-stack
           className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2.5 pointer-events-none"
         >
-          <button
-        type="button"
-        data-testid="mobile-recent-fab"
-        onClick={() => setHistoryOpen(true)}
-        aria-label="Open recent jobs"
-        className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 hover:bg-zinc-800 transition md:hidden"
-      >
-        <Clock className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 hover:bg-zinc-800 transition md:hidden text-white shrink-0" />
-        <span>Recent</span>
-        {recentJobs.length > 0 && (
-          <span className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-lg ring-1 ring-white/15 hover:bg-zinc-800 transition md:hidden">
-            {recentJobs.length}
-          </span>
-        )}
-      </button>
+
           <div className="pointer-events-auto self-end">
             <FeedbackWidget activeTool={currentTool?.id} />
-          </div></div>
+          </div>
+        </div>
 
 
       {/* #5 Recent Jobs Slide-Over Drawer */}
