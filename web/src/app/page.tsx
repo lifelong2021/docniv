@@ -4,7 +4,7 @@ import Link from "next/link";
 import FeedbackWidget from "@/components/FeedbackWidget";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command, Menu, Home, ScanText, Shield, MessageSquare, FolderKanban } from "lucide-react";
+import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command, Menu, Home, ScanText, Shield, MessageSquare, FolderKanban, ImagePlus, FileImage, FileSpreadsheet } from "lucide-react";
 import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
@@ -154,6 +154,21 @@ function formatBytes(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
+function getDrawerToolIcon(toolIdOrLabel: string) {
+  const k = toolIdOrLabel.toLowerCase();
+  if (k.includes("merge")) return <Layers className="w-4 h-4 text-red-600 shrink-0" />;
+  if (k.includes("split")) return <Scissors className="w-4 h-4 text-amber-600 shrink-0" />;
+  if (k.includes("compress")) return <Minimize2 className="w-4 h-4 text-emerald-600 shrink-0" />;
+  if (k.includes("jpg-to-pdf") || k.includes("png-to-pdf") || k.includes("jpg to pdf")) return <ImagePlus className="w-4 h-4 text-sky-600 shrink-0" />;
+  if (k.includes("word") || k.includes("doc")) return <FileText className="w-4 h-4 text-blue-600 shrink-0" />;
+  if (k.includes("powerpoint") || k.includes("ppt")) return <Presentation className="w-4 h-4 text-orange-600 shrink-0" />;
+  if (k.includes("excel") || k.includes("xls")) return <Sheet className="w-4 h-4 text-emerald-700 shrink-0" />;
+  if (k.includes("html")) return <Globe className="w-4 h-4 text-indigo-600 shrink-0" />;
+  if (k.includes("pdf-to-jpg") || k.includes("pdf-to-png") || k.includes("pdf to jpg")) return <FileImage className="w-4 h-4 text-purple-600 shrink-0" />;
+  if (k.includes("pdf/a")) return <ShieldCheck className="w-4 h-4 text-zinc-700 shrink-0" />;
+  if (k.includes("markdown") || k.includes("json") || k.includes("xml")) return <FileCode2 className="w-4 h-4 text-zinc-700 shrink-0" />;
+  return <Wrench className="w-4 h-4 text-zinc-500 shrink-0" />;
+}
 export default function HomePage() {
   const [activeToolId, setActiveToolId] = useState<ToolId>("merge");
   const [scanCompress, setScanCompress] = useState(false);
