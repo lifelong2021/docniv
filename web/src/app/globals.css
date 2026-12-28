@@ -83,3 +83,20 @@ html, body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
+/* Docnivo visual polish utilities */
+@layer utilities {
+  .docnivo-drop-grid {
+    background-image: radial-gradient(rgba(113, 113, 122, 0.16) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .docnivo-num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
