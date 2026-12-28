@@ -4,7 +4,7 @@ import Link from "next/link";
 import FeedbackWidget from "@/components/FeedbackWidget";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command, Menu, Home, ScanText, Shield, MessageSquare, FolderKanban, ImagePlus, FileImage, FileSpreadsheet } from "lucide-react";
+import { FileText, Layers, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine, Minimize2, Wrench, ScanSearch, Image as ImageIcon, FileType2, Presentation, Sheet, Code2, FileArchive, RotateCw, Hash, Stamp, Crop, PencilLine, ClipboardList, Unlock, Lock, PenTool, EyeOff, GitCompareArrows, Sparkles, Languages, FileCode2, GripVertical, X, Clock, ShieldCheck, CheckCircle2, AlertCircle, Download, ChevronDown, Upload, ArrowUpRight, FileCheck2, Globe, Gauge, Cpu, Search, Command, Menu, Home, ScanText, Shield, MessageSquare, FolderKanban, ImagePlus, FileImage, FileSpreadsheet, Droplets, GitCompare, Eye, Eraser, Archive } from "lucide-react";
 import { AiConsentPanel, type AiMode } from "../components/AiConsentPanel";
 import { PdfEditorCanvas } from "../components/PdfEditorCanvas";
 import { PdfPreviewSuite, type PreviewPageMeta } from "../components/PdfPreviewSuite";
@@ -156,18 +156,53 @@ function formatBytes(bytes: number) {
 
 function getDrawerToolIcon(toolIdOrLabel: string) {
   const k = toolIdOrLabel.toLowerCase();
+
+  // Core PDF actions
   if (k.includes("merge")) return <Layers className="w-4 h-4 text-red-600 shrink-0" />;
   if (k.includes("split")) return <Scissors className="w-4 h-4 text-amber-600 shrink-0" />;
   if (k.includes("compress")) return <Minimize2 className="w-4 h-4 text-emerald-600 shrink-0" />;
-  if (k.includes("jpg-to-pdf") || k.includes("png-to-pdf") || k.includes("jpg to pdf")) return <ImagePlus className="w-4 h-4 text-sky-600 shrink-0" />;
+
+  // Page management & editing
+  if (k.includes("remove") || k.includes("delete")) return <Trash2 className="w-4 h-4 text-rose-600 shrink-0" />;
+  if (k.includes("extract")) return <FileOutput className="w-4 h-4 text-sky-600 shrink-0" />;
+  if (k.includes("organize") || k.includes("reorder") || k.includes("sort")) return <LayoutGrid className="w-4 h-4 text-indigo-600 shrink-0" />;
+  if (k.includes("rotate")) return <RotateCw className="w-4 h-4 text-cyan-600 shrink-0" />;
+  if (k.includes("crop")) return <Crop className="w-4 h-4 text-teal-600 shrink-0" />;
+  if (k.includes("page-number") || k.includes("page number") || k.includes("bates")) return <Hash className="w-4 h-4 text-violet-600 shrink-0" />;
+  if (k.includes("watermark")) return <Droplets className="w-4 h-4 text-sky-500 shrink-0" />;
+  if (k.includes("stamp") || k.includes("header")) return <Stamp className="w-4 h-4 text-amber-700 shrink-0" />;
+  if (k.includes("edit") || k.includes("annotate") || k.includes("sign")) return <PenTool className="w-4 h-4 text-red-500 shrink-0" />;
+  if (k.includes("redact") || k.includes("erase")) return <Eraser className="w-4 h-4 text-zinc-700 shrink-0" />;
+  if (k.includes("compare")) return <GitCompare className="w-4 h-4 text-purple-600 shrink-0" />;
+
+  // OCR & repair
+  if (k.includes("scan") || k.includes("ocr")) return <ScanLine className="w-4 h-4 text-emerald-600 shrink-0" />;
+  if (k.includes("repair") || k.includes("fix")) return <FileCheck2 className="w-4 h-4 text-orange-600 shrink-0" />;
+
+  // Security
+  if (k.includes("unlock") || k.includes("decrypt")) return <Unlock className="w-4 h-4 text-lime-600 shrink-0" />;
+  if (k.includes("protect") || k.includes("lock") || k.includes("encrypt")) return <Lock className="w-4 h-4 text-slate-700 shrink-0" />;
+
+  // Conversions
+  if (k.includes("jpg-to-pdf") || k.includes("png-to-pdf") || k.includes("jpg to pdf") || k.includes("image-to-pdf") || k.includes("images-to-pdf")) {
+    return <ImagePlus className="w-4 h-4 text-sky-600 shrink-0" />;
+  }
+  if (k.includes("pdf-to-jpg") || k.includes("pdf-to-png") || k.includes("pdf to jpg") || k.includes("pdf to png")) {
+    return <FileImage className="w-4 h-4 text-purple-600 shrink-0" />;
+  }
   if (k.includes("word") || k.includes("doc")) return <FileText className="w-4 h-4 text-blue-600 shrink-0" />;
   if (k.includes("powerpoint") || k.includes("ppt")) return <Presentation className="w-4 h-4 text-orange-600 shrink-0" />;
-  if (k.includes("excel") || k.includes("xls")) return <Sheet className="w-4 h-4 text-emerald-700 shrink-0" />;
-  if (k.includes("html")) return <Globe className="w-4 h-4 text-indigo-600 shrink-0" />;
-  if (k.includes("pdf-to-jpg") || k.includes("pdf-to-png") || k.includes("pdf to jpg")) return <FileImage className="w-4 h-4 text-purple-600 shrink-0" />;
-  if (k.includes("pdf/a")) return <ShieldCheck className="w-4 h-4 text-zinc-700 shrink-0" />;
-  if (k.includes("markdown") || k.includes("json") || k.includes("xml")) return <FileCode2 className="w-4 h-4 text-zinc-700 shrink-0" />;
-  return <Wrench className="w-4 h-4 text-zinc-500 shrink-0" />;
+  if (k.includes("excel") || k.includes("xls") || k.includes("csv")) return <FileSpreadsheet className="w-4 h-4 text-emerald-700 shrink-0" />;
+  if (k.includes("html") || k.includes("url")) return <Globe className="w-4 h-4 text-indigo-600 shrink-0" />;
+  if (k.includes("pdf/a") || k.includes("archive")) return <ShieldCheck className="w-4 h-4 text-zinc-700 shrink-0" />;
+  if (k.includes("markdown") || k.includes("json") || k.includes("xml") || k.includes("text") || k.includes("txt")) {
+    return <FileCode2 className="w-4 h-4 text-zinc-700 shrink-0" />;
+  }
+  if (k.includes("ai") || k.includes("summarize") || k.includes("chat")) return <Sparkles className="w-4 h-4 text-fuchsia-600 shrink-0" />;
+  if (k.includes("preview") || k.includes("viewer") || k.includes("inspect")) return <Eye className="w-4 h-4 text-zinc-600 shrink-0" />;
+  if (k.includes("zip")) return <Archive className="w-4 h-4 text-amber-600 shrink-0" />;
+
+  return <FileType2 className="w-4 h-4 text-red-500 shrink-0" />;
 }
 export default function HomePage() {
   const [activeToolId, setActiveToolId] = useState<ToolId>("merge");
