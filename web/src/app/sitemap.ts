@@ -4,6 +4,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://docnivo.in";
   const lastModified = new Date();
   return [
+    { url: `${base}/invoice-validator`, lastModified, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/receipt-scanner`, lastModified, changeFrequency: "weekly", priority: 0.8 },
 
     { url: `${base}/ai-invoice-reader`, lastModified, changeFrequency: "weekly", priority: 0.8 },

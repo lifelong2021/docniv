@@ -23,3 +23,5 @@ web/.env*.local
 *.bak2
 *.pre_*.bak
 
+
+*.tsbuildinfo
