@@ -122,8 +122,8 @@ export default function OnlinePdfEditor({ pageCount = 1, onOperationsChange }: P
                   left: `${o.xPct * 100}%`,
                   top: `${o.yPct * 100}%`,
                   width: `${o.widthPct * 100}%`,
-                  height: `${o.heightPct * 100}%`,
-                  backgroundColor: o.type === "whiteout" ? "#FFFFFF" : o.color,
+                  height: o.type === "stamp" ? "auto" : `${o.heightPct * 100}%`,
+                  backgroundColor: o.type === "whiteout" ? "#FFFFFF" : o.type === "highlight" ? o.color : "transparent",
                   opacity: o.type === "highlight" ? 0.65 : 1,
                 }}
                 className="pointer-events-none absolute border border-slate-300"
